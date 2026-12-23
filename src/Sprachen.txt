@@ -1,0 +1,116 @@
+Sprache|Languages|Langues|Idiomas|Lingue|Idiomas|言語|语言
+G-Helper von GitHub laden?|Download G-Helper from its official GitHub release?|Télécharger G-Helper depuis GitHub ?|¿Descargar G-Helper desde GitHub?|Scaricare G-Helper da GitHub?|Baixar G-Helper do GitHub?|GitHub から G-Helper をダウンロードしますか？|从 GitHub 下载 G-Helper？
+Lokal geprüft. Keine zweite App startet.|AllyStudio checks both files locally and uses the components without starting a second app.|Les fichiers sont vérifiés sur cet appareil. Aucune autre application ne sera lancée.|Se verifican los archivos en el dispositivo. No se abre otra aplicación.|I file vengono verificati in locale. Non si apre una seconda app.|Os arquivos são verificados localmente. Nenhum outro aplicativo será aberto.|ローカルで検証します。別のアプリは起動しません。|文件将在本地验证，不会启动第二个应用。
+Download fehlgeschlagen.|Download failed.|Échec du téléchargement.|Descarga fallida.|Download non riuscito.|Falha ao baixar.|ダウンロードに失敗しました。|下载失败。
+Kurveneditor|Fan curves|Ventilation|Ventiladores|Ventole|Ventoinhas|ファンカーブ|风扇曲线
+Watt-Editor|Power limits|Puissance|Potencia|Potenza|Potência|電力設定|功耗设置
+Minimieren|Minimize|Réduire|Minimizar|Riduci|Minimizar|最小化|最小化
+—   Minimieren|—   Minimize|—   Réduire|—   Minimizar|—   Riduci|—   Minimizar|—   最小化|—   最小化
+Beenden|Exit|Quitter|Salir|Esci|Sair|終了|退出
+Mit Windows starten|Start with Windows|Démarrage auto|Inicio automático|Avvio automatico|Início automático|自動起動|开机自动启动
+AllyStudio öffnen|Open AllyStudio|Ouvrir AllyStudio|Abrir AllyStudio|Apri AllyStudio|Abrir AllyStudio|AllyStudio を開く|打开 AllyStudio
+AllyStudio beenden|Exit AllyStudio|Quitter AllyStudio|Cerrar AllyStudio|Esci da AllyStudio|Sair do AllyStudio|AllyStudio を終了|退出 AllyStudio
+Im Infobereich weiterlaufen lassen|Keep running in the system tray|Réduire dans la zone de notification|Minimizar a la bandeja del sistema|Riduci nell’area di notifica|Minimizar para a bandeja|タスクトレイで実行|最小化到系统托盘
+Originalsteuerung aktiv|ASUS control active|Contrôle ASUS actif|Control ASUS activo|Controllo ASUS attivo|Controle ASUS ativo|ASUS 制御中|ASUS 控制中
+Studio-Steuerung aktiv|Studio control active|Contrôle Studio actif|Control Studio activo|Controllo Studio attivo|Controle Studio ativo|Studio 制御中|Studio 控制中
+Wird geprüft …|Checking …|Vérification…|Verificando…|Verifica…|Verificando…|確認中…|正在检查…
+Kurve + Watt aktiv|Fans + power active|Ventil. + puissance|Ventil. + potencia|Ventole + potenza|Ventil. + potência|ファンと電力を制御中|风扇和功耗控制中
+Kurve aktiv|Fan control active|Ventilation active|Ventilación activa|Ventole attive|Ventilação ativa|ファン制御中|风扇控制中
+Wattlimit aktiv|Power limit active|Limite active|Límite activo|Limite attivo|Limite ativo|電力制限中|功耗限制中
+Kurve · Watt prüfen|Fans · check power|Vérif. puissance|Revisar potencia|Verifica potenza|Verificar potência|電力を確認|请检查功耗
+Wattlimit prüfen|Check power limit|Vérifier la limite|Revisar límite|Verifica limite|Verificar limite|電力制限を確認|请检查功率上限
+Verbindung läuft …|Connecting …|Connexion…|Conectando…|Connessione…|Conectando…|接続中…|正在连接…
+AMD wird geprüft …|Checking AMD …|Vérification AMD…|Verificando AMD…|Verifica AMD…|Verificando AMD…|AMD を確認中…|正在检查 AMD…
+ASUS-Automatik|ASUS automatic|ASUS auto|ASUS automático|ASUS automatico|ASUS automático|ASUS 自動制御|ASUS 自动控制
+Andere Sitzung|Another session|Autre session|Otra sesión|Altra sessione|Outra sessão|別のセッション|其他会话
+Verbindung prüfen|Check connection|Vérifier la liaison|Revisar conexión|Verifica connessione|Verificar conexão|接続を確認|请检查连接
+Ziel|Target|Cible|Meta|Meta|Meta|目標|目标
+U/min|RPM|tr/min|rpm|rpm|rpm|rpm|转/分
+Lüfter von ASUS gesteuert|ASUS fan control|Ventilation ASUS|Ventilación ASUS|Ventole ASUS|Ventilação ASUS|ASUS ファン制御|ASUS 风扇控制
+Warte auf Bestätigung …|Waiting for device …|En attente…|En espera…|In attesa…|Aguardando…|応答待ち…|等待设备响应…
+Belegt|Busy|Occupé|Ocupado|Occupato|Ocupado|使用中|已占用
+Watt-Editor prüfen|Check power limits|Vérifier les limites|Revisar límites|Verifica limiti|Verificar limites|電力設定を確認|请检查功耗设置
+Watt   ·   ASUS|Power   ·   ASUS|Puissance   ·   ASUS|Potencia   ·   ASUS|Potenza   ·   ASUS|Potência   ·   ASUS|電力   ·   ASUS|功耗   ·   ASUS
+DEIN ALLY    ·    LIVE|YOUR ALLY    ·    LIVE|TON ALLY    ·    DIRECT|TU ALLY    ·    EN VIVO|IL TUO ALLY    ·    LIVE|SEU ALLY    ·    AO VIVO|ALLY    ·    リアルタイム|ALLY    ·    实时
+Temperatur|Temperature|Température|Temperatura|Temperatura|Temperatura|温度|温度
+Lüfter 1|Fan 1|Ventil. 1|Ventil. 1|Ventola 1|Vent. 1|ファン 1|风扇 1
+Lüfter 2|Fan 2|Ventil. 2|Ventil. 2|Ventola 2|Vent. 2|ファン 2|风扇 2
+Sensoren offline|Sensors offline|Capteurs hors ligne|Sin sensores|Sensori offline|Sensores offline|センサー未接続|传感器离线
+Unbekannt|Unknown|Inconnu|Desconocido|Sconosciuto|Desconhecido|不明|未知
+Manuell|Manual|Manuel|Manual|Manuale|Manual|手動|手动
+Leise|Silent|Silencieux|Silencioso|Silenzioso|Silencioso|サイレント|静音
+Leistung|Performance|Performance|Rendimiento|Prestazioni|Desempenho|パフォーマンス|性能
+Alle Modi|All modes|Tous modes|Unificar|Tutte|Unificar|全モード|所有模式
+Netz & Akku|AC & battery|AC + batterie|Red + batería|Rete + batteria|AC + bateria|電源と電池|电源和电池
+Netz|AC|AC|Red|Rete|AC|電源|电源
+Akku|Battery|Batterie|Batería|Batteria|Bateria|バッテリー|电池
+Vorgabe L1|Preset F1|Réf. V1|Base V1|Base V1|Base V1|基準 1|预设 1
+ASUS-Verhältnis|ASUS fan ratio|Ratio ASUS|Relación ASUS|Rapporto ASUS|Proporção ASUS|ASUS ファン比率|ASUS 风扇比例
+Profil|Profile|Profil|Perfil|Profilo|Perfil|プロファイル|配置
+Gleiche Ziele für beide Lüfter|Same target for both fans|Même cible pour les deux ventilateurs|Mismo objetivo para ambos ventiladores|Stesso obiettivo per entrambe le ventole|Mesma meta para as duas ventoinhas|両方のファンを同じ目標に設定|两个风扇使用相同目标
+Ein|On|Oui|Sí|Sì|Sim|オン|开启
+Aus|Off|Non|No|No|Não|オフ|关闭
+Leiser|Quieter|Silence|Menos ruido|Silenzio|Silêncio|静かに|更安静
+Kühler|Cooler|Refroidir|Enfriar|Raffredda|Resfriar|冷却|更凉爽
+Gesamtkurve|Entire curve|Courbe entière|Toda la curva|Intera curva|Curva inteira|カーブ全体|整条曲线
+Noch nicht gespeichert|Unsaved changes|Modifications non enregistrées|Cambios sin guardar|Modifiche non salvate|Alterações não salvas|未保存の変更|更改未保存
+Geschätzte Originalkurve|Estimated stock curve|Courbe d’origine estimée|Curva original estimada|Curva originale stimata|Curva original estimada|推定の標準カーブ|估算的原厂曲线
+X20-Referenzkurve|X20 reference curve|Courbe de référence X20|Curva de referencia X20|Curva di riferimento X20|Curva de referência X20|X20 参考カーブ|X20 参考曲线
+Eigene Kurve|Custom curve|Courbe personnalisée|Curva personalizada|Curva personalizzata|Curva personalizada|カスタムカーブ|自定义曲线
+Kurven speichern|Save curves|Enregistrer les courbes|Guardar curvas|Salva curve|Salvar curvas|カーブを保存|保存曲线
+Zurücksetzen|Reset|Réinitialiser|Restablecer|Ripristina|Redefinir|リセット|重置
+Zurück|Back|Retour|Volver|Indietro|Voltar|戻る|返回
+Seiten|Pages|Pages|Páginas|Pagine|Páginas|ページ|页面
+Wählen|Select|Choisir|Elegir|Scegli|Escolher|選択|选择
+Speichern|Save|Enregistrer|Guardar|Salva|Salvar|保存|保存
+ASUS-Profil|ASUS profile|Profil ASUS|Perfil ASUS|Profilo ASUS|Perfil ASUS|ASUS プロファイル|ASUS 配置
+Je Tipp 1 W|1 W per tap|1 W par appui|1 W por toque|1 W per tocco|1 W por toque|1 タップで 1 W|每次调整 1 W
+Dauerleistung|Sustained power|Puissance continue|Potencia sostenida|Potenza continua|Potência contínua|持続電力|持续功率
+Längerer Boost|Long boost|Boost long|Impulso largo|Boost prolungato|Boost longo|長時間ブースト|长时加速
+Kurze Spitzen|Short boost|Boost court|Impulso corto|Boost breve|Boost curto|短時間ブースト|短时加速
+SPL   ·   Dauerhaft beim Spielen|SPL   ·   Sustained during gameplay|SPL   ·   En continu pendant le jeu|SPL   ·   Potencia continua al jugar|SPL   ·   Continua durante il gioco|SPL   ·   Potência contínua no jogo|SPL   ·   ゲーム中の持続電力|SPL   ·   游戏中持续生效
+SPPT   ·   Bis zu 2 Minuten|SPPT   ·   Up to 2 minutes|SPPT   ·   Jusqu’à 2 minutes|SPPT   ·   Hasta 2 minutos|SPPT   ·   Fino a 2 minuti|SPPT   ·   Até 2 minutos|SPPT   ·   最長 2 分|SPPT   ·   最长 2 分钟
+FPPT   ·   Bis zu 10 Sekunden|FPPT   ·   Up to 10 seconds|FPPT   ·   Jusqu’à 10 secondes|FPPT   ·   Hasta 10 segundos|FPPT   ·   Fino a 10 secondi|FPPT   ·   Até 10 segundos|FPPT   ·   最長 10 秒|FPPT   ·   最长 10 秒
+Auto behält den ASUS-Boost bei und hebt ihn nur an, wenn die vorherige Grenze höher liegt.|Auto keeps the ASUS boost unless the preceding limit is higher.|Auto conserve le boost ASUS et le relève si la limite précédente est supérieure.|Auto conserva el impulso ASUS y lo eleva si el límite anterior es mayor.|Auto mantiene il boost ASUS e lo alza se il limite precedente è superiore.|Auto mantém o boost ASUS e só o aumenta se o limite anterior for maior.|自動では ASUS の設定を維持し、前の上限が高い場合のみ引き上げます。|自动模式保留 ASUS 加速值，仅当前一项上限更高时才提高。
+Für ein gemeinsames Limit alle drei Werte gleich einstellen. Änderungen mit X speichern.|Set all three values to the same number for a single limit. Press X to save.|Pour une limite unique, réglez les trois valeurs à l’identique. X pour enregistrer.|Para un solo límite, iguala los tres valores. Pulsa X para guardar.|Per un solo limite, imposta tre valori uguali. Premi X per salvare.|Para um único limite, iguale os três valores. Pressione X para salvar.|すべて同じ値にすると上限が統一されます。X で保存します。|将三项设为相同数值即可统一上限。按 X 保存。
+Änderungen noch nicht gespeichert.|Unsaved changes.|Modifications non enregistrées.|Cambios sin guardar.|Modifiche non salvate.|Alterações não salvas.|変更は未保存です。|更改未保存。
+Am Gerät bestätigt.|Confirmed by the device.|Confirmé par l’appareil.|Confirmado por el dispositivo.|Confermato dal dispositivo.|Confirmado pelo aparelho.|デバイスで確認済み。|设备已确认。
+Speichern & anwenden|Save & apply|Enregistrer et appliquer|Guardar y aplicar|Salva e applica|Salvar e aplicar|保存して適用|保存并应用
+Werte speichern|Save limits|Enregistrer les limites|Guardar límites|Salva limiti|Salvar limites|設定を保存|保存上限
+Lüfterkurven gespeichert.|Fan curves saved.|Courbes enregistrées.|Curvas guardadas.|Curve salvate.|Curvas salvas.|カーブを保存しました。|风扇曲线已保存。
+Gespeichert · zum Aktivieren oben einschalten.|Saved. Turn on control above to apply.|Enregistré. Activez le contrôle en haut.|Guardado. Activa el control arriba.|Salvato. Attiva il controllo in alto.|Salvo. Ative o controle acima.|保存済み。上のスイッチで適用してください。|已保存。打开上方开关即可应用。
+Für dieses Profil gespeichert.|Saved for this profile.|Enregistré pour ce profil.|Guardado para este perfil.|Salvato per questo profilo.|Salvo para este perfil.|このプロファイルに保存しました。|已保存至此配置。
+Alle Änderungen lokal gespeichert.|All changes saved locally.|Modifications enregistrées.|Cambios guardados.|Modifiche salvate.|Alterações salvas.|すべての変更を保存しました。|所有更改已保存到本地。
+Bitte zuerst das laufende Profil auswählen.|Select the active profile first.|Sélectionnez le profil actif.|Selecciona el perfil activo primero.|Scegli il profilo attivo.|Selecione o perfil ativo.|現在のプロファイルを選択してください。|请先选择当前配置。
+Modi getrennt · noch speichern.|Modes unlinked. Save to keep.|Modes séparés. Enregistrez.|Modos separados. Guarda los cambios.|Modalità separate. Salva.|Modos separados. Salve.|モードを分離しました。保存してください。|模式已分开，请保存。
+Stromquellen getrennt · noch speichern.|Power sources unlinked. Save to keep.|Alimentations séparées. Enregistrez.|Fuentes separadas. Guarda los cambios.|Alimentazioni separate. Salva.|Fontes separadas. Salve.|電源設定を分離しました。保存してください。|电源设置已分开，请保存。
+ für alle Modi übernommen · noch speichern.| for all modes. Save to keep.| pour tous les modes. Enregistrez.| para todos los modos. Guarda los cambios.| per tutte le modalità. Salva.| para todos os modos. Salve.| を全モードに適用。保存してください。|已用于所有模式，请保存。
+ für beide übernommen · noch speichern.| for both sources. Save to keep.| pour les deux sources. Enregistrez.| para ambas fuentes. Guarda los cambios.| per entrambi. Salva.| para ambas as fontes. Salve.| を両方に適用。保存してください。|已用于两种电源，请保存。
+Windows-Start im Tray eingeschaltet.|Start in system tray enabled.|Démarrage automatique activé.|Inicio automático activado.|Avvio automatico attivato.|Inicialização automática ativada.|自動起動を有効にしました。|已启用开机托盘启动。
+Windows-Start ausgeschaltet.|Start with Windows disabled.|Démarrage automatique désactivé.|Inicio automático desactivado.|Avvio automatico disattivato.|Inicialização automática desativada.|自動起動を無効にしました。|已关闭开机启动。
+Windows-Start prüfen.|Check startup.|Vérifiez le démarrage.|Revisa el inicio.|Verifica l’avvio.|Verifique a inicialização.|自動起動を確認してください。|请检查启动设置。
+ASUS-Automatik angefordert.|Requested ASUS control.|Retour à ASUS demandé.|Control ASUS solicitado.|Richiesto controllo ASUS.|Controle ASUS solicitado.|ASUS 制御を要求しました。|已请求恢复 ASUS 控制。
+Speichern fehlgeschlagen|Save failed|Échec de l’enregistrement|Error al guardar|Salvataggio non riuscito|Erro ao salvar|保存できませんでした|保存失败
+Änderungen speichern? Beim Schließen endet die Regelung für Lüfter und Watt.|Save changes? Closing stops fan and power control.|Enregistrer les modifications ? Quitter arrête le contrôle des ventilateurs et de la puissance.|¿Guardar cambios? Al salir se detiene el control de ventilación y potencia.|Salvare le modifiche? Uscendo termina il controllo di ventole e potenza.|Salvar alterações? Ao sair, o controle de ventilação e potência é encerrado.|変更を保存しますか？終了するとファンと電力の制御が停止します。|保存更改吗？退出后将停止风扇和功耗控制。
+Gerät oder BIOS nicht unterstützt.|Unsupported device or BIOS.|Appareil ou BIOS non pris en charge.|Dispositivo o BIOS no compatible.|Dispositivo o BIOS non supportato.|Dispositivo ou BIOS incompatível.|デバイスまたは BIOS が未対応です。|不支持此设备或 BIOS。
+AllyStudio benötigt den signierten PawnIO-Treiber. Den Treiber und die Windows-Aufgabe für den Hardwarezugriff einrichten?|Install the signed PawnIO driver and set up the Windows task for hardware access?|Installer le pilote signé PawnIO et configurer la tâche Windows pour accéder au matériel ?|¿Instalar el controlador firmado PawnIO y configurar la tarea de Windows para acceder al hardware?|Installare il driver firmato PawnIO e configurare l’attività di Windows per accedere all’hardware?|Instalar o driver assinado PawnIO e configurar a tarefa do Windows para acessar o hardware?|署名済みの PawnIO ドライバーとハードウェア用タスクを設定しますか？|是否安装已签名的 PawnIO 驱动程序并配置硬件访问任务？
+Hardware-Einrichtung prüfen.|Check hardware setup.|Vérifiez la configuration.|Revisa la instalación.|Verifica la configurazione.|Verifique a configuração.|ハードウェア設定を確認してください。|请检查硬件设置。
+Einrichtung abgebrochen.|Setup cancelled.|Installation annulée.|Instalación cancelada.|Installazione annullata.|Instalação cancelada.|設定を中止しました。|安装已取消。
+Windows-Abfrage abgebrochen. Erneut anwenden.|Windows prompt cancelled. Try again.|Demande annulée. Réessayez.|Solicitud cancelada. Vuelve a intentarlo.|Richiesta annullata. Riprova.|Solicitação cancelada. Tente de novo.|キャンセルされました。再試行してください。|已取消 Windows 提示，请重试。
+Nur die Lüftersteuerung umschalten|Toggle fan control only|Changer uniquement la ventilation|Alternar solo la ventilación|Cambia solo le ventole|Alternar apenas a ventilação|ファン制御のみ切り替え|仅切换风扇控制
+Nur die Wattsteuerung umschalten|Toggle power control only|Changer uniquement la puissance|Alternar solo la potencia|Cambia solo la potenza|Alternar apenas a potência|電力制御のみ切り替え|仅切换功耗控制
+Drehzahl vom Lüftersensor in U/min|Fan sensor reading in RPM|Vitesse mesurée en tr/min|Velocidad medida en rpm|Velocità misurata in rpm|Velocidade medida em rpm|ファンの回転数 (rpm)|风扇传感器读数（转/分）
+ASUS-Messwert in Schritten von 100 U/min|ASUS reading in 100 RPM steps|Mesure ASUS par pas de 100 tr/min|Lectura ASUS en pasos de 100 rpm|Dati ASUS a passi di 100 rpm|Leitura ASUS em passos de 100 rpm|ASUS 測定値 (100 rpm 単位)|ASUS 读数，精度为 100 转/分
+ASUS-Profil, Temperatur und Sensoren prüfen.|Check ASUS profile, temperature and sensors.|Vérifiez profil ASUS, température et capteurs.|Revisa el perfil ASUS, la temperatura y los sensores.|Verifica profilo ASUS, temperatura e sensori.|Verifique perfil ASUS, temperatura e sensores.|ASUS プロファイル、温度、センサーを確認してください。|请检查 ASUS 配置、温度和传感器。
+Andere Sitzung aktiv.|Another session is active.|Une autre session est active.|Hay otra sesión activa.|Altra sessione attiva.|Outra sessão ativa.|別のセッションが実行中です。|其他会话正在运行。
+Profil, Temperatur oder Sensor geändert. ASUS angefordert.|Profile or sensor changed. Requested ASUS control.|Profil ou capteur modifié. Retour à ASUS demandé.|Cambio de perfil o sensor. Se solicitó control ASUS.|Profilo o sensore cambiato. Richiesto controllo ASUS.|Perfil ou sensor alterado. Controle ASUS solicitado.|設定またはセンサーが変化し、ASUS 制御を要求しました。|配置或传感器已变化，已请求 ASUS 接管。
+Verbindung zum Motor beendet. Erneut anwenden.|Controller disconnected. Apply again.|Contrôleur déconnecté. Réessayez.|Control desconectado. Vuelve a aplicar.|Controller disconnesso. Riprova.|Controle desconectado. Aplique de novo.|制御が切断されました。再試行してください。|控制器已断开，请重新应用。
+AMD-Grenzen nicht verfügbar. PawnIO und Profil prüfen.|AMD limits unavailable. Check PawnIO and profile.|Limites AMD indisponibles. Vérifiez PawnIO et le profil.|Sin límites AMD. Revisa PawnIO y el perfil.|Limiti AMD assenti. Verifica PawnIO e profilo.|Limites AMD indisponíveis. Verifique PawnIO e perfil.|AMD 上限が不明です。PawnIO と設定を確認してください。|无法读取 AMD 上限，请检查 PawnIO 和配置。
+Die ursprünglichen AMD-Grenzen lassen sich nicht sicher wiederherstellen.|Cannot restore the original AMD limits safely.|Restauration des limites AMD incertaine.|No se pueden restaurar los límites AMD con seguridad.|Ripristino dei limiti AMD non sicuro.|Não é seguro restaurar os limites AMD.|AMD の元の上限を安全に復元できません。|无法安全恢复 AMD 原始上限。
+AMD hat die Werte nicht bestätigt. Profil prüfen und erneut einschalten.|AMD did not confirm the limits. Check the profile and retry.|Limites non confirmées. Vérifiez le profil et réessayez.|AMD no confirmó los límites. Revisa el perfil y reintenta.|Limiti non confermati. Controlla il profilo e riprova.|AMD não confirmou os limites. Verifique o perfil.|AMD が値を確認できません。設定を見直してください。|AMD 未确认上限，请检查配置并重试。
+Leistungsgrenzen wurden überschrieben. Bitte erneut einschalten.|Power limits were overwritten. Turn control on again.|Limites écrasées. Réactivez le contrôle.|Límites sobrescritos. Reactiva el control.|Limiti sovrascritti. Riattiva il controllo.|Limites substituídos. Reative o controle.|電力上限が上書きされました。再度有効にしてください。|功耗上限已被覆盖，请重新开启。
+Grenzen prüfen. SPL ≤ SPPT ≤ FPPT. Auf Akku gelten die ausgelesenen Boost-Grenzen.|Check SPL ≤ SPPT ≤ FPPT and battery boost limits.|Vérifiez SPL ≤ SPPT ≤ FPPT et les limites sur batterie.|Revisa SPL ≤ SPPT ≤ FPPT y los límites en batería.|Verifica SPL ≤ SPPT ≤ FPPT e i limiti a batteria.|Verifique SPL ≤ SPPT ≤ FPPT e limites na bateria.|SPL ≤ SPPT ≤ FPPT とバッテリーの上限を確認してください。|请检查 SPL ≤ SPPT ≤ FPPT 及电池加速上限。
+ASUS-Profil oder Sensoren noch nicht bereit. Bitte AllyStudio öffnen.|ASUS profile or sensors not ready. Open AllyStudio.|Profil ou capteurs indisponibles. Ouvrez AllyStudio.|Perfil o sensores no disponibles. Abre AllyStudio.|Profilo o sensori non pronti. Apri AllyStudio.|Perfil ou sensores indisponíveis. Abra o AllyStudio.|プロファイルまたはセンサー未準備。AllyStudio を開いてください。|配置或传感器尚未就绪，请打开 AllyStudio。
+Bitte die Hardware-Einrichtung in AllyStudio bestätigen.|Confirm hardware setup in AllyStudio.|Confirmez la configuration dans AllyStudio.|Confirma la instalación en AllyStudio.|Conferma la configurazione in AllyStudio.|Confirme a instalação no AllyStudio.|AllyStudio で設定を確認してください。|请在 AllyStudio 中确认硬件设置。
+Profildatei unlesbar. Speichern gesperrt, um deine Werte zu schützen.|Cannot read profiles. Saving is disabled.|Profils illisibles. Enregistrement désactivé.|Error al leer perfiles. No se puede guardar.|Profili illeggibili. Salvataggio disattivato.|Erro ao ler perfis. Não é possível salvar.|設定ファイルが読めないため保存できません。|无法读取配置，已禁用保存。
+Auf Ko-fi unterstützen|Support on Ko-fi|Soutenir sur Ko-fi|Apoyar en Ko-fi|Sostieni su Ko-fi|Apoiar no Ko-fi|Ko-fi で支援する|在 Ko-fi 上支持

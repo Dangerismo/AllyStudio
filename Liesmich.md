@@ -1,0 +1,53 @@
+# AllyStudio
+
+**Lüfter und Leistung für dein ROG Xbox Ally.** Zwischen Leise, Leistung und Turbo wechselst du wie gewohnt im Command Center. In AllyStudio passt du die Modi per Steuerkreuz oder Touch an.
+
+**[Version 1.0.0 für Windows 11 x64 herunterladen](https://github.com/Dangerismo/AllyStudio/releases/download/v1.0.0/AllyStudio-v1.0.0-win-x64.zip)** · [English](README.md) · [☕ Auf Ko-fi unterstützen](https://ko-fi.com/dangerismo)
+
+## Eine Kurve für beide Lüfter
+
+![Kurveneditor im Leise-Modus mit einer Absenkung um 700 U/min und der grauen Ausgangskurve für Lüfter 1.](docs/fans-de.png)
+
+Die Voreinstellungen bilden die originalen ASUS-Lüfterkurven näherungsweise nach. Dafür haben wir Messwerte eines Xbox Ally X20 geglättet und fehlende Bereiche geschätzt, vor allem bei höheren Temperaturen. Die graue Linie zeigt die Ausgangskurve von Lüfter 1. Grün und Blau zeigen deine Ziele.
+
+Mit **Leiser** oder **Kühler** verschiebst du beide Kurven um jeweils 50 U/min. Die Tasten rechts ändern einzelne Temperaturpunkte. **ASUS-Verhältnis** behält den geschätzten Drehzahlunterschied bei. Schaltest du es aus, bekommen beide Lüfter dasselbe Ziel. Du kannst alle Modi sowie Netz und Akku unabhängig voneinander koppeln.
+
+## Leistung und Boosts
+
+![Watt-Editor mit 9 W Dauerleistung, 12 W längerem Boost und 16 W für kurze Spitzen.](docs/power-de.png)
+
+Lege Dauerleistung und beide Boosts unabhängig von der Lüftersteuerung fest. Für eine gemeinsame Obergrenze stellst du alle drei Werte gleich ein. Links siehst du die von AMD bestätigten Grenzen.
+
+*Die Screenshots zeigen Beispielwerte.*
+
+## Schnellstart
+
+1. Entpacke die ZIP vollständig in einen dauerhaft beschreibbaren Ordner und öffne **AllyStudio.exe**. Unter **Languages** unten links kannst du Deutsch auswählen.
+2. Wähle im Command Center deinen Modus. Aktiviere im gewünschten Editor oben die Studio-Steuerung. Schließe vorher andere Lüftertools.
+3. Prüfe Temperatur und beide Drehzahlen zuerst im Leerlauf. Mit **Minimieren** läuft die Regelung im Infobereich weiter. **×** beendet die App und fordert die ASUS-Steuerung wieder an.
+
+**Geräte** · Das ROG Xbox Ally X20 (RC74XA, BIOS 303) ist das Referenzgerät. Die Unterstützung für das ROG Xbox Ally X (RC73XA) und das ROG Xbox Ally (RC73YA) ist experimentell. Beide Modelle sind noch ungetestet.
+
+AllyStudio ist nicht digital signiert. Bei der Einrichtung fragt die App vor dem Download von G-Helper Experimental und der gegebenenfalls nötigen PawnIO-Installation nach. Bestätige die Einrichtung mit demselben Windows-Administratorkonto.
+
+<details>
+<summary>Speichern, Autostart und Steuerkreuz</summary>
+
+Bei aktiver Lüftersteuerung kannst du Änderungen sofort ausprobieren. Drücke **X**, um sie zu behalten. Änderungen an den Wattgrenzen übernimmst du mit **Speichern & anwenden**. Ein grüner Speicherknopf zeigt, dass die angezeigten Einstellungen gespeichert sind.
+
+Mit **LB/RB** wechselst du den Editor. **A** wählt aus, **B** geht zurück. Halte Plus oder Minus gedrückt, um den Wert fortlaufend zu ändern.
+
+**Mit Windows starten** lädt die gespeicherten Werte und die zuletzt bestätigten Schalter, sobald das Profil und die Sensoren bereit sind. Ein erneuter Start von AllyStudio.exe holt die App aus dem Infobereich.
+
+</details>
+
+<details>
+<summary>Sicherheit und Deinstallation</summary>
+
+Halte die Lüftungsöffnungen frei. Falls die Drehzahlen ausbleiben, ein Lüfter unerwartet stoppt oder die Temperatur ungewöhnlich schnell steigt, beende die Last, schalte beide Steuerungen aus und wähle den ASUS-Modus erneut aus. Die Rückgabe setzt voraus, dass Windows, Treiber und Firmware reagieren.
+
+Zum Entfernen die App über das Tray beenden und in PowerShell im entpackten Ordner `.\AllyStudio.exe --entfernen | Out-String` ausführen. Die Profile und der gemeinsam genutzte PawnIO-Treiber bleiben erhalten.
+
+</details>
+
+[Ausführliche Anleitung auf Englisch](Guide.md) · [Komponenten](THIRD-PARTY.md) · [GPLv3](LICENSE)

@@ -1,0 +1,16 @@
+# Build products, device profiles and local dependencies
+/out/
+/.cache/
+*.exe
+*.dll
+*.zip
+*.log
+*.pdb
+*.bak
+*.tmp
+*-Kurven.json
+Motor/
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db
