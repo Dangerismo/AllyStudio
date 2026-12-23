@@ -71,7 +71,8 @@ internal sealed partial class Studio4 {
     void BeginLogin(){
         if(offline||!autoStart||broken)return;
         try{
-            remembered=loginMask=ReadMask();
+            remembered=ReadMask();
+            loginMask=AllowedAtLogin(remembered,ReadNoticeMask());
             if(loginMask==0)return;
             EnsureHardware(true);
             loginTimer.Tick+=TryLogin;

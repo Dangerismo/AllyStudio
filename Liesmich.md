@@ -8,7 +8,7 @@
 
 ![Kurveneditor im Leise-Modus mit einer Absenkung um 700 U/min und der grauen Ausgangskurve für Lüfter 1.](docs/fans-de.png)
 
-Die Voreinstellungen bilden die originalen ASUS-Lüfterkurven näherungsweise nach. Dafür haben wir Messwerte eines Xbox Ally X20 geglättet und fehlende Bereiche geschätzt, vor allem bei höheren Temperaturen. Die graue Linie zeigt die Ausgangskurve von Lüfter 1. Grün und Blau zeigen deine Ziele.
+Die Voreinstellungen bilden die originalen ASUS-Lüfterkurven näherungsweise nach. Dafür habe ich Messwerte eines Xbox Ally X20 geglättet und fehlende Bereiche geschätzt, vor allem bei höheren Temperaturen. Die graue Linie zeigt die Ausgangskurve von Lüfter 1. Grün und Blau zeigen deine Ziele.
 
 Mit **Leiser** oder **Kühler** verschiebst du beide Kurven um jeweils 50 U/min. Die Tasten rechts ändern einzelne Temperaturpunkte. **ASUS-Verhältnis** behält den geschätzten Drehzahlunterschied bei. Schaltest du es aus, bekommen beide Lüfter dasselbe Ziel. Du kannst alle Modi sowie Netz und Akku unabhängig voneinander koppeln.
 
@@ -26,7 +26,9 @@ Lege Dauerleistung und beide Boosts unabhängig von der Lüftersteuerung fest. F
 2. Wähle im Command Center deinen Modus. Aktiviere im gewünschten Editor oben die Studio-Steuerung. Schließe vorher andere Lüftertools.
 3. Prüfe Temperatur und beide Drehzahlen zuerst im Leerlauf. Mit **Minimieren** läuft die Regelung im Infobereich weiter. **×** beendet die App und fordert die ASUS-Steuerung wieder an.
 
-**Geräte** · Das ROG Xbox Ally X20 (RC74XA, BIOS 303) ist das Referenzgerät. Die Unterstützung für das ROG Xbox Ally X (RC73XA) und das ROG Xbox Ally (RC73YA) ist experimentell. Beide Modelle sind noch ungetestet.
+**Entwickelt für Xbox Ally Handhelds.** AllyStudio funktioniert möglicherweise auch auf älteren ROG Ally Handhelds. Getestet habe ich es bisher nur auf dem Xbox Ally X20.
+
+Den Sicherheitshinweis bestätigst du einmal pro Steuerung und Windows-Konto. Er erscheint erst, wenn du die Lüfter- oder Wattsteuerung zum ersten Mal aktivierst.
 
 AllyStudio ist nicht digital signiert. Bei der Einrichtung fragt die App vor dem Download von G-Helper Experimental und der gegebenenfalls nötigen PawnIO-Installation nach. Bestätige die Einrichtung mit demselben Windows-Administratorkonto.
 
@@ -51,3 +53,9 @@ Zum Entfernen die App über das Tray beenden und in PowerShell im entpackten Ord
 </details>
 
 [Ausführliche Anleitung auf Englisch](Guide.md) · [Komponenten](THIRD-PARTY.md) · [GPLv3](LICENSE)
+
+## Sicherheit und Haftung
+
+Zu niedrige Drehzahlen oder zu hohe Leistungsgrenzen können Überhitzung, Geräteschäden und Datenverlust verursachen. Prüfe zuerst im Leerlauf beide Drehzahlen und die Temperatur. Stoppt ein Lüfter unerwartet oder steigt die Temperatur rasch, beende die Last, schalte beide Steuerungen aus und wähle den ASUS-Modus erneut aus.
+
+Die Nutzung erfolgt auf eigene Gefahr. Soweit gesetzlich zulässig, übernehmen die Mitwirkenden keine Gewährleistung und keine Haftung für Geräteschäden, Datenverlust oder sonstige Schäden. Ausgenommen sind Vorsatz, grobe Fahrlässigkeit, Schäden an Leben, Körper oder Gesundheit, die Verletzung wesentlicher Vertragspflichten und jede weitere gesetzlich zwingende Haftung.

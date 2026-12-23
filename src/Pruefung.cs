@@ -108,7 +108,10 @@ internal sealed partial class Studio4 {
                 var tx=(TextBlock)el;
                 var ft=new FormattedText(tx.Text,De,FlowDirection.LeftToRight,
                     new Typeface(tx.FontFamily,tx.FontStyle,tx.FontWeight,tx.FontStretch),tx.FontSize,tx.Foreground,1.0);
-                if(ft.Width>tx.Width+2)throw new InvalidOperationException("Text zu breit in "+id+" · "+tx.Text+" "+ft.Width+" / "+tx.Width);
+                if(tx.TextWrapping==TextWrapping.Wrap){
+                    ft.MaxTextWidth=tx.Width;
+                    Expect(ft.Height<=tx.Height+2,"Warntext "+id+" · "+tx.Text+" "+ft.Height+" / "+tx.Height);
+                }else if(ft.Width>tx.Width+2)throw new InvalidOperationException("Text zu breit in "+id+" · "+tx.Text+" "+ft.Width+" / "+tx.Width);
             }
         }
     }
@@ -197,13 +200,18 @@ internal sealed partial class Studio4 {
                 Expect(Kennfeld.Points(example,0)[1][1]==expected,"50 RPM Lüfter 2");
                 example.Edit(1,50);
             }
-            foreach(string model in new[]{"RC74XA","RC73XA","RC73YA"}){
-                Expect(Ally.Identify("ROG Xbox Ally "+model+" "+model,model+".303")==model,"Erkennung "+model);
-                Expect(Ally.Identify("Unbekannt",model+".303")=="","Fremdmodell");
-                Expect(Ally.Identify(model,"RC71L.303")=="","Fremd-BIOS");
-                Expect(Ally.Nominal(model,2)==(model=="RC73YA"?20:35),"Turbo Netz");
+            foreach(string model in new[]{"RC74XA","RC73XA","RC73YA","RC71L","RC72LA","RC99TEST"}){
+                string name="ROG Ally "+model+"_"+model;
+                Expect(Ally.IsAlly("ASUSTeK COMPUTER INC.",name,"")&&Ally.ProfileId(name,"")==model,"Erkennung "+model);
+                Expect(Ally.ProfileName(model)==(model=="RC74XA"?"X20":model)+"-Kurven.json","Profiltrennung "+model);
+                int turbo=model=="RC73YA"?20:Ally.XboxX(model)?35:30;
+                Expect(Ally.Nominal(model,2)==turbo,"Turbo Netz");
                 Expect(Ally.Nominal(model,5)==(model=="RC73YA"?20:25),"Turbo Akku");
             }
+            Expect(Ally.IsAlly("ASUS","ROG XBOX Ally X RC74XA RC74XA",""),"X20 Familie");
+            Expect(Ally.IsAlly("ASUS","Unknown","ROG Ally"),"Unbekannte Kennung");
+            Expect(!Ally.IsAlly("ASUS","ROG Notebook","")&&!Ally.IsAlly("Unknown","ROG Ally",""),"Fremdgerät");
+            Expect(Ally.SupportsCpu("Phoenix")&&Ally.SupportsCpu("Phoenix2")&&!Ally.SupportsCpu("Unknown"),"SMU");
             CheckPad(path,render);
             File.Delete(path);
             var w=new Studio4(true,path);
@@ -387,6 +395,40 @@ internal sealed partial class Studio4 {
             w.CheckRoutes("Ko-fi");
             w.GuideScreens(1,render);
             w.GuideScreens(0,render);
+            int confirmed=0;
+            for(int i=0;i<Codes.Length;i++){
+                language=i;
+                w.ShowNotice(FanFlag,delegate{confirmed++;});
+                w.Screen("Safety-"+Codes[i],render&&i<2);
+                Expect(w.afterNotice!=null&&w.noticeIndex==0&&!w.padSave.IsEnabled,"Abbrechen vorausgewählt");
+                w.DoPad(A);
+                Expect(confirmed==0&&w.afterNotice==null,"Keine Freigabe mit A");
+                w.ShowNotice(FanFlag,delegate{confirmed++;});
+                w.DoPad(PadRight);w.DoPad(A);
+                w.Draw();
+                Expect(w.termsView!=null&&confirmed==0,"Lizenz lesen");
+                w.DoPad(BBack);w.DoPad(PadRight);w.DoPad(PadRight);w.DoPad(BBack);
+                Expect(w.afterNotice==null&&confirmed==0,"Abbruch über B");
+                w.ShowNotice(WattFlag,delegate{confirmed++;});
+                w.Screen("PowerSafety-"+Codes[i],render&&i<2);
+                w.DoPad(BBack);
+            }
+            w.ShowNotice(FanFlag,delegate{confirmed++;});
+            w.DoPad(PadRight);w.DoPad(PadRight);w.DoPad(A);
+            Expect(confirmed==1&&w.afterNotice==null,"Bestätigung per Steuerkreuz");
+            Expect(!w.ShowNotice(FanFlag,delegate{})&&w.testAcknowledged==FanFlag,"Lüfter nur einmal");
+            Expect(w.ShowNotice(WattFlag,delegate{confirmed++;}),"Watt separat");
+            w.Press(T(RiskCancel));Expect(confirmed==1&&w.testAcknowledged==FanFlag,"Abbruch per Touch");
+            w.ShowNotice(WattFlag,delegate{confirmed++;});
+            w.Press(T(RiskContinue));Expect(confirmed==2&&w.testAcknowledged==3,"Freigabe per Touch");
+            Expect(!w.ShowNotice(WattFlag,delegate{})&&!w.ShowNotice(FanFlag,delegate{}),"Beide dauerhaft");
+            for(int flags=0;flags<=3;flags++)for(int ack=0;ack<=3;ack++)
+                Expect(AllowedAtLogin(flags,ack)==(flags&ack),"Autostart nur mit Freigabe");
+            w.testAcknowledged=0;
+            w.ShowNotice(WattFlag,delegate{confirmed++;});w.Press(T(RiskContinue));
+            Expect(!w.ShowNotice(WattFlag,delegate{})&&w.ShowNotice(FanFlag,delegate{}),"Watt zuerst");
+            w.DoPad(BBack);
+            language=0;
             language=0;
             Console.WriteLine(checks+" Prüfungen bestanden, keine Hardwarebefehle.");
         }finally{

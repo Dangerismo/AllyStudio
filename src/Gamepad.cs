@@ -155,6 +155,7 @@ internal sealed partial class Studio4 {
         if(dispatching||holding||starting)return;
         dispatching=true;
         try{
+            if(afterNotice!=null){NoticeKeyPress(key);return;}
             if(pickingLanguage){LanguageKey(key);return;}
             if(key==LB||key==RB){
                 navigating=true;Go(3-page);return;
@@ -199,7 +200,7 @@ internal sealed partial class Studio4 {
             case System.Windows.Input.Key.Tab:UsePointer();return false;
             default:return false;
         }
-        if(!pickingLanguage && !navigating && CanUse(Keyboard.FocusedElement as Button))SelectPad((Button)Keyboard.FocusedElement);
+        if(afterNotice==null && !pickingLanguage && !navigating && CanUse(Keyboard.FocusedElement as Button))SelectPad((Button)Keyboard.FocusedElement);
         long now=padClock.ElapsedMilliseconds;
         if(!e.IsRepeat){
             keyboardStep=k==A&&!pickingLanguage&&navigating&&CanUse(padFocus)&&padFocus.Tag==Repeatable?LocationId(padFocus):null;

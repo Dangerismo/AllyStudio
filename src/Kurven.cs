@@ -68,7 +68,7 @@ internal sealed partial class Studio4 {
             StepButton(root,false,875,y,54,43,t+" °C senken",delegate{EditPoint(k,-50);}).IsEnabled=points[0][i]>Kennfeld.Minimum;
             StepButton(root,true,1095,y,58,43,t+" °C erhöhen",delegate{EditPoint(k,50);}).IsEnabled=points[0][i]<7600;
         }
-        Footer(dirty,dirty?"Noch nicht gespeichert":item.SameFan(preset)?(offline||Ally.Device=="RC74XA"?"Geschätzte Originalkurve":"X20-Referenzkurve"):"Eigene Kurve",delegate{
+        Footer(dirty,dirty?"Noch nicht gespeichert":item.SameFan(preset)?(offline||Ally.Reference?"Geschätzte Originalkurve":"X20-Referenzkurve"):"Eigene Kurve",delegate{
             item.TakeFan(preset);data.SyncCurve(Slot);
         },"Kurven speichern");
     }

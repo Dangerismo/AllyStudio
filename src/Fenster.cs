@@ -22,11 +22,7 @@ internal sealed partial class Studio4 {
         bool value=!autoStart;
         if(offline){autoStart=value;Draw();return;}
         try{
-            if(value){
-                if(!verified)throw new IOException("Gerät oder BIOS nicht unterstützt.");
-                starting=true;
-                try{EnsureHardware(false);}finally{starting=false;}
-            }
+            // Starting the tray alone never turns on a controller or needs setup.
             SetLogin(value);
             autoStart=ReadLogin();
             if(autoStart!=value)throw new IOException();

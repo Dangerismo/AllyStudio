@@ -42,7 +42,7 @@ class PawnWorker {
   public void FanSpeed(int i,float v,string s){Call("FanSpeed",Fan(i),v,s);}
  }
  static void Init(){
-  Ally.Require();
+  Ally.RequireFamily();
   byte[] bin=File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Motor","GHelper.exe"));
   if(Convert.ToHexString(SHA256.HashData(bin))!="A052DEDE96AE0E0BA4664B52F16200B33898B01F38E72F6DF673215059401EB5")throw new Exception("Paket");
   var index=Encoding.ASCII.GetString(bin);

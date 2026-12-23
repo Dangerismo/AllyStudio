@@ -102,12 +102,12 @@ internal sealed partial class Studio4:Window {
     }
     static readonly System.Windows.Media.Imaging.BitmapFrame logo=Logo();
     static bool VerifyDevice(){
-        Ally.Require();
-        if(Ally.Device=="RC74XA")return X20Model.Matches(X20Read.Templates());
+        // A read-only probe must return the ASUS temperature and both fan sensors.
         return X20Read.LiveSensors().Length==3;
     }
     int NominalWatts{get{return Ally.Nominal(offline?"RC74XA":Ally.Device,Slot);}}
     bool StandardAlly{get{return !offline&&Ally.BaseModel;}}
+    int MaxSpl{get{return offline||Ally.XboxX(Ally.Device)?35:Ally.SustainedMax(Ally.Device,Slot);}}
     Studio4(bool test,string file=null){
         offline=test;profilePath=file??StudioProfiles.FileName;
         Title="AllyStudio";Width=1200;Height=690;MinWidth=860;MinHeight=508;
@@ -153,14 +153,14 @@ internal sealed partial class Studio4:Window {
     void ReadSensors(){
         chip="—";ready=false;hot=-1;activeSlot=-1;
         try{
-            if(amd!=null){amd.Sample();var temps=new[]{32,28,29}.Select(i=>int.Parse(amd.Value(i))).ToArray();if(temps.Min()>0 || (Ally.Device.StartsWith("RC73") && temps[0]>0))hot=temps.Max();int w;if(int.TryParse(amd.Value(23),out w)&&w>=0&&w<=150)chip=w+" W";}
+            if(amd!=null){amd.Sample();var temps=new[]{32,28,29}.Select(i=>int.Parse(amd.Value(i))).ToArray();if(temps.Min()>0 || (!Ally.Reference && temps[0]>0))hot=temps.Max();int w;if(int.TryParse(amd.Value(23),out w)&&w>=0&&w<=150)chip=w+" W";}
         }catch{EndAMD();}
         try{
             var b=X20Live.State.Read();
             sensors=X20Read.LiveSensors();
             if(!b.Same(X20Live.State.Read()))throw new IOException();
             if(!hiddenTray)currentName=T(b.Name)+"  ·  "+T(b.Source);
-            if(b.Mode>=1 && b.Mode<=3 && b.Lock==0 && b.Power!=F.PowerLineStatus.Unknown)activeSlot=b.Mode-1+(b.Power==F.PowerLineStatus.Online?0:3);
+            if(b.Mode>=1 && b.Mode<=3 && b.Policy==(b.Mode==1?2:b.Mode-2) && b.Lock==0 && b.Power!=F.PowerLineStatus.Unknown)activeSlot=b.Mode-1+(b.Power==F.PowerLineStatus.Online?0:3);
             ready=!broken && verified && chip!="—" && hot>0 && hot<85 && sensors[0]<83 && activeSlot>=0;
         }catch{currentName="Sensoren offline";sensors=null;}
         external=false;
@@ -240,6 +240,9 @@ internal sealed partial class Studio4:Window {
         if(!(fans?EditingActive:EditingPower)){
             note="Bitte zuerst das laufende Profil auswählen.";Draw();return;
         }
+        if(!verified)try{verified=VerifyDevice();}catch{}
+        if(!verified){error=T("Gerät oder BIOS nicht unterstützt.");Draw();return;}
+        if(ShowNotice(fans?FanFlag:WattFlag,ToggleControl))return;
         if(!fans){
             if(!item.Watts.Any(x=>x.HasValue)){item.Watts[0]=NominalWatts;SyncWatts();}
             if(!SavePage(true))return;
@@ -262,6 +265,9 @@ internal sealed partial class Studio4:Window {
     }
     void StartControl(bool fans,int atLogin=0){
         if(offline||starting||exiting||session!=null)return;
+        int requestedFlags=atLogin!=0?atLogin:(fans?FanFlag:WattFlag);
+        try{if(AllowedAtLogin(requestedFlags,ReadNoticeMask())!=requestedFlags)return;}
+        catch{error=T(RiskRequired);Draw();return;}
         ReadSensors();
         if(!verified)try{verified=VerifyDevice();}catch{}
         if(!verified){error=T("Gerät oder BIOS nicht unterstützt.")+" "+Ally.Firmware;PauseIdle();Draw();return;}
@@ -403,6 +409,7 @@ internal sealed partial class Studio4:Window {
         SupportButton();
         DrawPad();
         if(pickingLanguage)LanguageDialog();
+        if(afterNotice!=null)NoticeDialog();
     }
     [STAThread] public static int Main(string[] args){
         bool trayStart=args.Length==1 && args[0]=="--tray";

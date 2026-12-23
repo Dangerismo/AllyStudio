@@ -25,7 +25,7 @@ Push-Location $work
 try{
     $editor=@('X20Read.cs','X20Live.cs','X20AMD.cs','X20Modell.cs','Ally.cs','Sprachen.cs',
      'Studio.cs','Kurven.cs','Watt.cs','Profile.cs','Pruefung.cs','Regler.cs','Gamepad.cs','Fenster.cs',
-     'FanFeedback.cs','Anmeldung.cs','Aufgaben.cs','Dependencies.cs','Support.cs','Version.cs')
+     'FanFeedback.cs','Anmeldung.cs','Aufgaben.cs','Dependencies.cs','Support.cs','Safety.cs','Version.cs')
     $resources=@('/resource:.\Sprachen.txt,Sprachen.txt','/resource:.\AllyStudio.ico,Studio.ico')
     & "$fw\csc.exe" /nologo /codepage:65001 /r:System.Drawing.dll /out:SymbolBuilder.exe .\Symbol.cs
     if($LASTEXITCODE){throw 'Icon compilation failed'}

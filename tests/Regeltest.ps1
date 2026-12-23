@@ -24,7 +24,7 @@ public static class TestPower {
   Budget stock=new(13,16,20),desired=new(4,4,4);
   var dev=new Fake();
   string pending=null;
-  var power=new PowerLease(dev,s=>pending=s);
+  var power=new PowerLease(dev,s=>pending=s,"RC74XA");
   power.Tick(0,default,0,0);
   Check(dev.writes==0 && power.Report.StartsWith("stock"));
   power.Tick(0,desired,1,1);
@@ -66,6 +66,28 @@ public static class TestPower {
   for(int i=4;i<=35;i++){
    var mapped=new Budget(i,0,0).Resolve(stock);
    Check(mapped.Valid&&mapped.Slow==Math.Max(i,16)&&mapped.Fast==Math.Max(i,20));
+  }
+  foreach(var id in new[]{"RC71L","RC72LA","RC99TEST","RC73XA","RC73YA"}){
+   var mock=new Fake();
+   var controller=new PowerLease(mock,s=>{},id);
+   controller.Tick(0,new Budget(9,12,16),1,0);
+   Check(mock.current==new Budget(9,12,16));
+   controller.Release();
+   Check(mock.current==stock);
+   mock.current=new Budget(30,40,50);
+   int before=mock.writes;
+   controller.Tick(0,new Budget(31,40,50),2,200);
+   Check((mock.writes>before)==(id=="RC73XA"));
+   controller.Release();
+   if(id=="RC71L"||id=="RC72LA"||id=="RC99TEST"){
+    before=mock.writes;
+    controller.Tick(0,new Budget(30,41,50),3,400);
+    Check(mock.writes==before);
+    mock.slot=3;mock.current=new Budget(25,30,35);
+    controller.Tick(3,new Budget(26,30,35),4,500);
+    controller.Tick(3,new Budget(26,30,35),4,3500);
+    Check(mock.writes==before);
+   }
   }
   Console.WriteLine(n+" tests passed, simulated AMD device");
  }

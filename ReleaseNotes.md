@@ -6,7 +6,7 @@ Tune both fans with a single curve and set sustained and boost limits for each A
 
 **Download AllyStudio-v1.0.0-win-x64.zip** under Assets and extract the entire folder. Start **AllyStudio.exe** normally. The two automatic GitHub source archives do not contain the runnable build.
 
-**Made for Xbox Ally handhelds.** So far, I've only tested AllyStudio on the Xbox Ally X20. Some features may also work on older ROG Ally handhelds, but I haven't tested those models. Version 1.0.0 [checks for an Xbox Ally](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/src/Ally.cs#L10-L20) before enabling fan or power control.
+**Made for Xbox Ally handhelds.** AllyStudio may also work on older ROG Ally handhelds. So far, I've only tested it on the Xbox Ally X20.
 
 - The first setup asks before downloading the pinned experimental G-Helper release. It uses the official signed PawnIO installer if the driver is missing. Expect one UAC prompt for normal setup under your own administrator account. AllyStudio itself is unsigned.
 - Start at idle with clear vents, check both RPM readings and verify AMD feedback before gaming. Close conflicting controllers. The X20 curves are estimates.
@@ -15,3 +15,9 @@ Tune both fans with a single curve and set sustained and boost limits for each A
 ![AllyStudio fan curve editor with sample readings](https://raw.githubusercontent.com/Dangerismo/AllyStudio/v1.0.0/docs/fans.png)
 
 [Setup and controls](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/Guide.md) · [Deutsch](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/Liesmich.md) · [Test scope](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/docs/Testing.md) · [Dependencies](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/THIRD-PARTY.md) · [☕ Support on Ko-fi](https://ko-fi.com/dangerismo)
+
+## Safety and liability
+
+Low fan speeds or high power limits can cause overheating, hardware damage and data loss. Check both fans and temperatures at idle first. If a fan stops unexpectedly or temperatures rise rapidly, stop the workload, turn off both controls and reselect your ASUS mode.
+
+Use AllyStudio at your own risk. To the extent permitted by law, the contributors provide no warranty and accept no liability for device damage, data loss or other losses. This does not exclude liability for intentional misconduct, gross negligence, personal injury, breach of essential contractual duties or any other liability that cannot be excluded by law.

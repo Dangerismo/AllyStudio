@@ -38,8 +38,8 @@ internal static class Einrichtung {
         CheckTarget(Aufgaben.Root);
         if(File.ReadAllText(Path.Combine(Aufgaben.Root,"install.id"))!=Marker)throw new IOException("Unbekannter Installationsordner.");
     }
-    static void CheckModel(){
-        Ally.Require();
+    static void CheckFamily(){
+        Ally.RequireFamily();
     }
     // Only the two trusted absolute roots and embedded manifest names reach here.
     static string PayloadPath(string root,string relative){
@@ -82,7 +82,7 @@ internal static class Einrichtung {
         }
     }
     static void Install(string parent){
-        CheckModel();
+        CheckFamily();
         string stage=Path.Combine(parent,Guid.NewGuid().ToString("N")),old=stage+".old";
         CreateProtected(stage);
         bool replacing=Directory.Exists(Aufgaben.Root);

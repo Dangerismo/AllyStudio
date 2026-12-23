@@ -55,7 +55,7 @@ internal sealed partial class Studio4 {
         string original=OriginalWatts;
         if(EditingPower && original!="")return int.Parse(original.Split('/')[i]);
         // Confirmed by the AMD SMU on RC74XA.303. Never substitute AC values on battery.
-        if(Slot==0&&(offline||Ally.Device=="RC74XA"))return new[]{13,16,20}[i];
+        if(Slot==0&&(offline||Ally.Reference))return new[]{13,16,20}[i];
         return i==0?(decimal?)NominalWatts:null;
     }
     decimal FloorWatts(int i){
@@ -73,7 +73,7 @@ internal sealed partial class Studio4 {
             if(item.Watts[i].HasValue && item.Watts[i]<FloorWatts(i))item.Watts[i]=FloorWatts(i);
     }
     string CheckWatts(){
-        var limits=StandardAlly?new[]{20,45,55}:new[]{35,45,55};
+        var limits=new[]{MaxSpl,45,55};
         for(int i=0;i<3;i++){
             decimal? w=item.Watts[i];
             if(!w.HasValue)continue;
@@ -141,7 +141,7 @@ internal sealed partial class Studio4 {
     void Step(int i,int delta){
         try{
             decimal v=Math.Max(StandardAlly?6:4,(PowerValue(i)??FloorWatts(i))+delta);
-            if(StandardAlly&&v>20&&i==0&&delta>0)return;
+            if(v>MaxSpl&&i==0&&delta>0)return;
             if(PowerValue(i)==v){EndHold();return;}
             if(delta<0){
                 for(int lower=i-1;lower>=0;lower--){
@@ -155,7 +155,7 @@ internal sealed partial class Studio4 {
     void Power(){
         Choose(false);
         Box(root,280,161,892,381,Card);
-        string baseline=EditingPower&&OriginalWatts!=""?OriginalWatts:Slot==0&&(offline||Ally.Device=="RC74XA")?"13/16/20":NominalWatts.ToString();
+        string baseline=EditingPower&&OriginalWatts!=""?OriginalWatts:Slot==0&&(offline||Ally.Reference)?"13/16/20":NominalWatts.ToString();
         Text(root,T("ASUS-Profil")+"   ·   "+baseline+" W",305,178,327,18,White,true);
         Text(root,"Je Tipp 1 W",540,180,604,16,Soft,false,TextAlignment.Right);
         string[] labels={"SPL   ·   Dauerhaft beim Spielen","SPPT   ·   Bis zu 2 Minuten","FPPT   ·   Bis zu 10 Sekunden"};
@@ -168,7 +168,7 @@ internal sealed partial class Studio4 {
             var minus=StepButton(root,false,765,y,73,59,powerNames[i]+" senken",delegate{Step(k,-1);});
             var field=Text(root,val.HasValue?Watt(val.Value)+" W":"Auto ≥ "+Watt(FloorWatts(i))+" W",844,y+9,218,25,item.Watts[i]!=null||val!=BasePower(i)?Lime:White,true,TextAlignment.Center);
             if(field.Text.Length>10)field.FontSize=16;
-            StepButton(root,true,1070,y,73,59,powerNames[i]+" erhöhen",delegate{Step(k,1);});
+            StepButton(root,true,1070,y,73,59,powerNames[i]+" erhöhen",delegate{Step(k,1);}).IsEnabled=i!=0||!val.HasValue||val.Value<MaxSpl;
             minus.IsEnabled=!val.HasValue||val.Value>(StandardAlly?6:4);
             if(item.Watts[i]!=null){
                 var undo=Key(root,"Zurück",649,y+3,104,52,delegate{item.Watts[k]=null;RaiseBoosts();SyncWatts();note="";Draw();},Tile,15,Soft);
@@ -185,6 +185,11 @@ internal sealed partial class Studio4 {
     }
     void HandleKey(object sender,KeyEventArgs e){
         if(holding)return;
+        if(afterNotice!=null){
+            if(e.Key==System.Windows.Input.Key.Tab){if(!e.IsRepeat)NoticeKeyPress(Keyboard.Modifiers==ModifierKeys.Shift?PadLeft:PadRight);}
+            else HandlePadKey(e);
+            e.Handled=true;return;
+        }
         if(pickingLanguage){HandlePadKey(e);e.Handled=true;return;}
         if(HandlePadKey(e)){e.Handled=true;return;}
         if(e.Key==System.Windows.Input.Key.S && Keyboard.Modifiers==ModifierKeys.Control){

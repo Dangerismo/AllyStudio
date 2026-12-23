@@ -77,7 +77,19 @@ internal sealed class PowerLease {
  Budget original,current,request;
  bool armed;
  string state="pending";
- public PowerLease(IPowerDevice dev,Action<string> save){device=dev;backup=save;}
+ readonly string profile;
+ public PowerLease(IPowerDevice dev,Action<string> save,string profileId=null){
+  device=dev;backup=save;profile=profileId??Ally.Device;
+ }
+ static bool InRange(Budget value,Budget stock,string id,int source){
+  if(!value.Valid)return false;
+  if(id=="RC73YA"&&(value.Spl<6||value.Spl>20||value.Slow>Math.Max(20,stock.Slow)||value.Fast>Math.Max(20,stock.Fast)))return false;
+  if(!Ally.XboxX(id)&&id!="RC73YA"){
+   if(value.Spl>Ally.SustainedMax(id,source)||value.Slow>stock.Slow||value.Fast>stock.Fast)return false;
+   if(id!="RC71L"&&id!="RC72LA"&&value.Spl>stock.Spl)return false;
+  }
+  return source<3||(value.Spl<=Math.Max(25,stock.Spl)&&value.Slow<=stock.Slow&&value.Fast<=stock.Fast);
+ }
  public string Report => state+" "+original+" "+current;
  public static bool Restore(IPowerDevice dev,int source,Budget before){
   if(source<0||source>=6||!before.Valid)return false;
@@ -119,7 +131,7 @@ internal sealed class PowerLease {
    }
    if(wanted==default){state="stock";return;}
    var value=wanted.Resolve(original);
-   if(!value.Valid || (Ally.BaseModel&&(value.Spl<6||value.Spl>20||value.Slow>Math.Max(20,original.Slow)||value.Fast>Math.Max(20,original.Fast))) || (slot>=3 && (value.Spl>Math.Max(25,original.Spl)||value.Slow>original.Slow||value.Fast>original.Fast))){
+   if(!InRange(value,original,profile,slot)){
     Release();state="range";return;
    }
    if(!changed && current!=value){

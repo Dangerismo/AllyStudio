@@ -68,7 +68,7 @@ internal sealed class StudioProfiles {
         Linked[i]=!Linked[i];
         SyncCurve(slot);
     }
-    public static string FileName{get{return Path.Combine(AppDomain.CurrentDomain.BaseDirectory,Ally.Device.StartsWith("RC73")?Ally.Device+"-Kurven.json":"X20-Kurven.json");}}
+    public static string FileName{get{return Path.Combine(AppDomain.CurrentDomain.BaseDirectory,Ally.ProfileName(Ally.Device));}}
     public static Profile Default(int i){
         // 20..80 °C. Smoothed from PawnTest/ASUS-Band.csv. Sparse hot
         // transitions are not treated as steady cooling plateaus.

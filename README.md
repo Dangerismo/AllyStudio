@@ -25,13 +25,19 @@ Set sustained power and both boost limits independently of fan control. For one 
 ## Getting started
 
 1. Extract the entire ZIP into a permanent writable folder. Open **AllyStudio.exe**.
-2. Select an ASUS mode in Command Center. Enable fan or power control at the top of its editor.
+2. Select an ASUS mode in Command Center. Enable fan or power control at the top of its editor. Each control asks you to review the risks once per Windows account.
 3. Check both fan speeds and temperature at idle before gaming. **Minimize** keeps Studio running in the tray.
 
 ### Device support
 
-**Made for Xbox Ally handhelds.** So far, I've only tested AllyStudio on the Xbox Ally X20. Some features may also work on older ROG Ally handhelds, but I haven't tested those models. Version 1.0.0 [checks for an Xbox Ally](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/src/Ally.cs#L10-L20) before enabling fan or power control.
+**Made for Xbox Ally handhelds.** AllyStudio may also work on older ROG Ally handhelds. So far, I've only tested it on the Xbox Ally X20.
 
 AllyStudio is unsigned. First setup asks before downloading G-Helper Experimental and installing PawnIO if required. Close other fan controllers first. [Setup, safety and removal](Guide.md) · [Third-party components](THIRD-PARTY.md)
 
 [Report an issue](https://github.com/Dangerismo/AllyStudio/issues) · [GPLv3](LICENSE) · Independent community project
+
+## Safety and liability
+
+Low fan speeds or high power limits can cause overheating, hardware damage and data loss. Check both fans and temperatures at idle first. If a fan stops unexpectedly or temperatures rise rapidly, stop the workload, turn off both controls and reselect your ASUS mode.
+
+Use AllyStudio at your own risk. To the extent permitted by law, the contributors provide no warranty and accept no liability for device damage, data loss or other losses. This does not exclude liability for intentional misconduct, gross negligence, personal injury, breach of essential contractual duties or any other liability that cannot be excluded by law.
