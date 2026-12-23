@@ -1,4 +1,4 @@
-# Customize your ROG Ally (even more)
+# Customize your Xbox Ally (even more)
 
 Huge thanks to the makers of [G-Helper](https://github.com/seerge/g-helper) and [PawnIO](https://pawnio.eu/) 💚
 
@@ -28,7 +28,11 @@ Set sustained power and both boost limits independently of fan control. For one 
 2. Select an ASUS mode in Command Center. Enable fan or power control at the top of its editor.
 3. Check both fan speeds and temperature at idle before gaming. **Minimize** keeps Studio running in the tray.
 
-**Device support** · The reference device is the ROG Xbox Ally X20 (RC74XA, BIOS 303). Support for the ROG Xbox Ally X (RC73XA) and ROG Xbox Ally (RC73YA) is experimental and untested on hardware.
+### Device support
+
+- **ROG Xbox Ally X20 (RC74XA, BIOS 303)** · Tested on one device.
+- **ROG Xbox Ally X (RC73XA) and Xbox Ally (RC73YA)** · Untested. You can try both controls, but compatibility may vary. The Xbox Ally X is next on our test list.
+- **ROG Ally (2023) and Ally X (2024)** · Untested. You can explore the editors. Version 1.0.0 keeps fan and power control disabled on these models.
 
 AllyStudio is unsigned. First setup asks before downloading G-Helper Experimental and installing PawnIO if required. Close other fan controllers first. [Setup, safety and removal](Guide.md) · [Third-party components](THIRD-PARTY.md)
 
