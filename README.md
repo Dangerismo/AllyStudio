@@ -1,4 +1,6 @@
-# AllyStudio
+# Customize your ROG Ally (even more)
+
+Huge thanks to the makers of [G-Helper](https://github.com/seerge/g-helper) and [PawnIO](https://pawnio.eu/) 💚
 
 **Tune both fans and power limits on your ROG Xbox Ally.** Keep switching between Silent, Performance and Turbo in Command Center. Use the D-pad or touchscreen to adjust how each mode feels.
 

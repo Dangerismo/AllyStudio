@@ -1,4 +1,6 @@
-## AllyStudio v1.0.0
+## Customize your ROG Ally (even more)
+
+Huge thanks to the makers of [G-Helper](https://github.com/seerge/g-helper) and [PawnIO](https://pawnio.eu/) 💚
 
 Tune both fans with a single curve and set sustained and boost limits for each ASUS mode. The presets approximate the original curves using readings from an Xbox Ally X20. Use a gamepad or touch in eight languages.
 
