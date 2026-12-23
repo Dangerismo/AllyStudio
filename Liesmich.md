@@ -2,7 +2,7 @@
 
 **Lüfter und Leistung für dein ROG Xbox Ally.** Zwischen Leise, Leistung und Turbo wechselst du wie gewohnt im Command Center. In AllyStudio passt du die Modi per Steuerkreuz oder Touch an.
 
-**[Version 1.0.0 für Windows 11 x64 herunterladen](https://github.com/Dangerismo/AllyStudio/releases/download/v1.0.0/AllyStudio-v1.0.0-win-x64.zip)** · [English](README.md) · [☕ Auf Ko-fi unterstützen](https://ko-fi.com/dangerismo)
+**[Version 1.0.0 für Windows 11 x64 herunterladen](https://github.com/Dangerismo/AllyStudio/releases/download/v1.0.0/AllyStudio-v1.0.0-win-x64.zip)** · [English](README.md) · [☕ buy me a coffee](https://ko-fi.com/dangerismo)
 
 ## Eine Kurve für beide Lüfter
 

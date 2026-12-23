@@ -14,7 +14,7 @@ Tune both fans with a single curve and set sustained and boost limits for each A
 
 ![AllyStudio fan curve editor with sample readings](https://raw.githubusercontent.com/Dangerismo/AllyStudio/v1.0.0/docs/fans.png)
 
-[Setup and controls](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/Guide.md) · [Deutsch](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/Liesmich.md) · [Test scope](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/docs/Testing.md) · [Dependencies](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/THIRD-PARTY.md) · [☕ Support on Ko-fi](https://ko-fi.com/dangerismo)
+[Setup and controls](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/Guide.md) · [Deutsch](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/Liesmich.md) · [Test scope](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/docs/Testing.md) · [Dependencies](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/THIRD-PARTY.md) · [☕ buy me a coffee](https://ko-fi.com/dangerismo)
 
 ## Safety and liability
 

@@ -38,6 +38,13 @@ internal sealed partial class Studio4 {
             }
         }
     }
+    static bool IsSupportButton(Button b){
+        var row=b.Content as StackPanel;
+        return PadName(b)=="buy me a coffee" && (b.ToolTip as string)==SupportUrl &&
+            row!=null && row.Children.OfType<TextBlock>().Single().Text=="buy me a coffee" &&
+            b.Width==230 && b.Height==41 && b.Background.ToString()==B(Card).ToString() &&
+            row.Children.OfType<System.Windows.Shapes.Path>().Single().Stroke.ToString()==b.Foreground.ToString();
+    }
     static string PadName(Button b){
         var id=AutomationProperties.GetName(b);
         return id==""?b.Content as string:id;
@@ -383,15 +390,15 @@ internal sealed partial class Studio4 {
             w.DoPad(PadRight);w.DoPad(A);Expect(language==1&&!w.pickingLanguage,"English");
             for(int i=0;i<Codes.Length;i++){
                 language=i;w.Go(1);w.Screen("Fans-"+Codes[i],render&&i==1);
-                Expect(w.PadButtons().Count(b=>PadName(b)==T(SupportLabel))==1,"Ko-fi fan editor");
+                Expect(w.PadButtons().Count(IsSupportButton)==1,"Ko-fi fan editor");
                 w.Go(2);w.Screen("Power-"+Codes[i],render&&i==1);
-                Expect(w.PadButtons().Count(b=>PadName(b)==T(SupportLabel))==1,"Ko-fi power editor");
+                Expect(w.PadButtons().Count(IsSupportButton)==1,"Ko-fi power editor");
             }
             language=1;
             w.Go(1);
-            var support=w.PadButtons().Single(b=>PadName(b)=="Support on Ko-fi");
+            var support=w.PadButtons().Single(b=>PadName(b)=="buy me a coffee");
             Expect((string)support.ToolTip=="https://ko-fi.com/dangerismo","Ko-fi URL");
-            w.Press("Support on Ko-fi");
+            w.Press("buy me a coffee");
             w.CheckRoutes("Ko-fi");
             w.GuideScreens(1,render);
             w.GuideScreens(0,render);

@@ -4,7 +4,7 @@ First of all, I want to thank the makers of [G-Helper](https://github.com/seerge
 
 **Tune both fans and power limits on your ROG Xbox Ally.** Keep switching between Silent, Performance and Turbo in Command Center. Use the D-pad or touchscreen to adjust how each mode feels.
 
-**[Download v1.0.0 for Windows 11 x64](https://github.com/Dangerismo/AllyStudio/releases/download/v1.0.0/AllyStudio-v1.0.0-win-x64.zip)** · [Setup & controls](Guide.md) · [Deutsch](Liesmich.md) · [☕ Support on Ko-fi](https://ko-fi.com/dangerismo)
+**[Download v1.0.0 for Windows 11 x64](https://github.com/Dangerismo/AllyStudio/releases/download/v1.0.0/AllyStudio-v1.0.0-win-x64.zip)** · [Setup & controls](Guide.md) · [Deutsch](Liesmich.md) · [☕ buy me a coffee](https://ko-fi.com/dangerismo)
 
 ## One curve for both fans
 
