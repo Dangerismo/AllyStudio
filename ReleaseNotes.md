@@ -1,6 +1,6 @@
 ## Customize your Xbox Ally (even more)
 
-First of all, I want to thank the makers of [G-Helper](https://github.com/seerge/g-helper) and [PawnIO](https://pawnio.eu/). Without their work, I couldn't have built the features I wanted.
+First of all, I want to thank the makers of [G-Helper](https://github.com/seerge/g-helper) and [PawnIO](https://pawnio.eu/). Without their work, I couldn't have built this tool.
 
 Tune both fans with a single curve and set sustained and boost limits for each ASUS mode. The presets approximate the original curves using readings from an Xbox Ally X20. Use a gamepad or touch in eight languages.
 
