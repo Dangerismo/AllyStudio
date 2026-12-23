@@ -12,7 +12,11 @@ Tune both fans with a single curve and set sustained and boost limits for each A
 - Start at idle with clear vents, check both RPM readings and verify AMD feedback before gaming. Close conflicting controllers. The X20 curves are estimates.
 - If migrating from a private X20 Studio build, first disable its Windows startup option and exit from the tray. Keep a backup of your profile. AllyStudio uses its own tasks and installation directory.
 
-![AllyStudio fan curve editor with sample readings](https://raw.githubusercontent.com/Dangerismo/AllyStudio/v1.0.0/docs/fans.png)
+![Performance mode with both fan curves lowered by 800 RPM](https://raw.githubusercontent.com/Dangerismo/AllyStudio/main/docs/fans.png)
+
+![Turbo mode with 30 W sustained power and 40 W and 50 W boost limits](https://raw.githubusercontent.com/Dangerismo/AllyStudio/main/docs/power.png)
+
+*Both screenshots use example readings and settings.*
 
 [Setup and controls](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/Guide.md) · [Deutsch](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/Liesmich.md) · [Test scope](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/docs/Testing.md) · [Dependencies](https://github.com/Dangerismo/AllyStudio/blob/v1.0.0/THIRD-PARTY.md) · [☕ buy me a coffee](https://ko-fi.com/dangerismo)
 

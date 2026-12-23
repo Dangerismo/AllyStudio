@@ -6,7 +6,7 @@
 
 ## Eine Kurve für beide Lüfter
 
-![Kurveneditor im Leise-Modus mit einer Absenkung um 700 U/min und der grauen Ausgangskurve für Lüfter 1.](docs/fans-de.png)
+![Im Modus „Leistung“ sind beide Lüfterkurven um 800 U/min abgesenkt. Das ASUS-Verhältnis ist aktiviert.](docs/fans-de.png)
 
 Die Voreinstellungen bilden die originalen ASUS-Lüfterkurven näherungsweise nach. Dafür habe ich Messwerte eines Xbox Ally X20 geglättet und fehlende Bereiche geschätzt, vor allem bei höheren Temperaturen. Die graue Linie zeigt die Ausgangskurve von Lüfter 1. Grün und Blau zeigen deine Ziele.
 
@@ -14,7 +14,7 @@ Mit **Leiser** oder **Kühler** verschiebst du beide Kurven um jeweils 50 U/min.
 
 ## Leistung und Boosts
 
-![Watt-Editor mit 9 W Dauerleistung, 12 W längerem Boost und 16 W für kurze Spitzen.](docs/power-de.png)
+![Turbo im Netzbetrieb mit 30 W Dauerleistung, 40 W längerem Boost und 50 W für kurze Spitzen.](docs/power-de.png)
 
 Lege Dauerleistung und beide Boosts unabhängig von der Lüftersteuerung fest. Für eine gemeinsame Obergrenze stellst du alle drei Werte gleich ein. Links siehst du die von AMD bestätigten Grenzen.
 

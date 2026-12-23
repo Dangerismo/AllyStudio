@@ -8,7 +8,7 @@ First of all, I want to thank the makers of [G-Helper](https://github.com/seerge
 
 ## One curve for both fans
 
-![Silent mode with both fan targets lowered by 700 RPM. The grey line shows the estimated Fan 1 preset.](docs/fans.png)
+![Performance mode with both fan curves lowered by 800 RPM and the ASUS fan ratio enabled.](docs/fans.png)
 
 The presets approximate the original ASUS fan curves using readings from an Xbox Ally X20. I smoothed the readings and estimated the parts I couldn't measure, especially at higher temperatures. The grey line shows the starting curve for Fan 1. Green and blue show your targets.
 
@@ -16,7 +16,7 @@ Tap **Quieter** or **Cooler** to move both curves by 50 RPM, or adjust one tempe
 
 ## Set a power budget
 
-![Power limits for Silent mode with a 9 W sustained limit and separate 12 W and 16 W boosts.](docs/power.png)
+![Turbo mode on AC with a 30 W sustained limit, a 40 W long boost and a 50 W short boost.](docs/power.png)
 
 Set sustained power and both boost limits independently of fan control. For one ceiling, set all three to the same value. The sidebar shows what AMD confirms.
 
