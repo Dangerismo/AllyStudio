@@ -21,8 +21,15 @@ internal sealed partial class Studio4 {
         using(var key=Registry.CurrentUser.CreateSubKey(SettingsKey))key.SetValue(SelectionName,mask,RegistryValueKind.DWord);
     }
     static int ConfirmedFlags(bool fans,bool power){return (fans?FanFlag:0)|(power?WattFlag:0);}
-    static int LoginFlags(int mask,bool hasPower){
-        return mask&(hasPower?3:1);
+    // Persist the global switches only after the hardware process confirms
+    // either a saved override or the native limits for this profile.
+    int ConfirmedSelection(){
+        if(session==null||Status!="on")return -1;
+        var r=session.PowerAt(activeSlot);
+        if(r==null||FansRequested!=(r[2]=="1"))return -1;
+        if(PowerRequested && !ConfirmsPower(r))return -1;
+        if(!PowerRequested && r[3]=="active")return -1;
+        return ConfirmedFlags(FansRequested,PowerRequested);
     }
     void Remember(int flags){
         if(offline||!autoStart||flags==remembered||exiting)return;
@@ -30,12 +37,8 @@ internal sealed partial class Studio4 {
         catch{note="Startoptionen konnten nicht gespeichert werden.";}
     }
     void ConfirmControls(){
-        if(session==null||Status!="on")return;
-        var r=session.PowerAt(activeSlot);
-        if(r==null||FansRequested!=(r[2]=="1"))return;
-        if(PowerRequested && r[3]!="active")return;
-        if(!PowerRequested && r[3]=="active")return;
-        Remember(ConfirmedFlags(FansRequested,PowerRequested));
+        int flags=ConfirmedSelection();
+        if(flags>=0)Remember(flags);
     }
     static bool LegacyLogin(){
         using(var key=Registry.CurrentUser.OpenSubKey(RunKey))
@@ -90,6 +93,9 @@ internal sealed partial class Studio4 {
             if(amd==null){amd=new X20AMD();amd.Start();}
             ReadSensors();
         }catch{EndAMD();ready=false;}
+        if(manualMode){
+            loginTimer.Stop();PauseForMode(loginMask);Draw();return;
+        }
         if(!ready||sensors==null||Math.Min(sensors[1],sensors[2])<1300){
             stableSlot=-1;
             if(chip=="—")EndAMD();
@@ -97,9 +103,10 @@ internal sealed partial class Studio4 {
         }
         if(stableSlot!=activeSlot){stableSlot=activeSlot;return;}
         loginTimer.Stop();
-        int flags=LoginFlags(loginMask,saved.Modes[activeSlot].ApplyWatts);
+        // A fresh profile uses ASUS limits. It must not clear the global watt switch.
+        int flags=loginMask;
         if(flags==0){PauseIdle();return;}
-        mode=activeSlot%3;source=activeSlot/3;
+        SelectActive();
         timer.Start();
         StartControl((flags&FanFlag)!=0,flags);
     }

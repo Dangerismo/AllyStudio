@@ -34,37 +34,38 @@ internal sealed class StudioProfiles {
             for(int j=i+1;j<Rpm.Length;j++)Rpm[j]=Math.Max(raw,Rpm[j]);
         }
     }
-    public int Version=6;
-    public bool[] Linked=new bool[6];
+    public int Version=7;
+    // Link flags use the AC slot for curves and the battery slot for watts.
+    public bool[] Linked=new bool[Ally.SlotCount];
     // -1 preserves the per-mode behaviour of existing version 5 files.
     // A linked group also shares its originating ASUS ratio calibration.
     public int SharedMode=-1;
     public Profile[] Modes;
-    public int CurveMode(int slot){return SharedMode<0?slot%3:SharedMode;}
-    // Sharing selects one pair of curves without erasing the other two presets.
-    public int CurveSlot(int slot){return slot/3*3+CurveMode(slot);}
+    public int CurveMode(int slot){return SharedMode<0?Ally.ModeOf(slot):SharedMode;}
+    // Sharing selects one pair of curves without erasing the other presets.
+    public int CurveSlot(int slot){return Ally.SlotOf(CurveMode(slot),Ally.SourceOf(slot));}
     public Profile Fan(int slot){return Modes[CurveSlot(slot)];}
     public string Scope(int slot){
-        string modes=SharedMode>=0?"alle Modi":X20Model.Names[slot%3];
-        return modes+"  ·  "+(Linked[CurveMode(slot)]?"Netz und Akku":slot<3?"Netz":"Akku");
+        string modes=SharedMode>=0?"alle Modi":Ally.ModeNames[Ally.ModeOf(slot)];
+        return modes+"  ·  "+(Linked[Ally.SlotOf(CurveMode(slot),0)]?"Netz und Akku":Ally.SourceOf(slot)==0?"Netz":"Akku");
     }
     public bool SameFanSettings(StudioProfiles other){
-        return SharedMode==other.SharedMode && Linked.Take(3).SequenceEqual(other.Linked.Take(3))
-           && Enumerable.Range(0,6).All(i=>Modes[i].SameFan(other.Modes[i]));
+        return SharedMode==other.SharedMode && Enumerable.Range(0,Ally.ModeCount).All(m=>Linked[Ally.SlotOf(m,0)]==other.Linked[Ally.SlotOf(m,0)])
+           && Enumerable.Range(0,Ally.SlotCount).All(i=>Modes[i].SameFan(other.Modes[i]));
     }
     public bool SameCurve(int slot,int other){
-        return other>=0 && other<6 && (SharedMode>=0 || slot%3==other%3)
-            && (Linked[CurveMode(slot)] || slot/3==other/3);
+        return Ally.ValidSlot(other) && CurveMode(slot)==CurveMode(other)
+            && (Linked[Ally.SlotOf(CurveMode(slot),0)] || Ally.SourceOf(slot)==Ally.SourceOf(other));
     }
     public void SyncCurve(int slot){
         int src=CurveSlot(slot);
-        if(Linked[src%3])Modes[(src+3)%6].TakeFan(Modes[src]);
+        if(Linked[Ally.SlotOf(CurveMode(slot),0)])Modes[Ally.Other(src)].TakeFan(Modes[src]);
     }
     public void LinkModes(int slot){
-        SharedMode=SharedMode>=0?-1:slot%3;
+        SharedMode=SharedMode>=0?-1:Ally.ModeOf(slot);
     }
     public void LinkSources(int slot){
-        int i=CurveMode(slot);
+        int i=Ally.SlotOf(CurveMode(slot),0);
         Linked[i]=!Linked[i];
         SyncCurve(slot);
     }
@@ -72,27 +73,28 @@ internal sealed class StudioProfiles {
     public static Profile Default(int i){
         // 20..80 °C. Smoothed from PawnTest/ASUS-Band.csv. Sparse hot
         // transitions are not treated as steady cooling plateaus.
-        return new Profile{Rpm=i%3==0?new[]{2900,2900,3200,3300,3700,4600,6000}:
-            i%3==1?new[]{3000,3000,3000,3100,3500,4900,6300}:
+        int reference=Ally.ReferenceMode(Ally.ModeOf(i));
+        return new Profile{Rpm=reference==0?new[]{2900,2900,3200,3300,3700,4600,6000}:
+            reference==1?new[]{3000,3000,3000,3100,3500,4900,6300}:
             new[]{3500,3500,3600,3600,4000,5100,6800}};
     }
     public static StudioProfiles Fresh(){
-        var result=new StudioProfiles{Modes=Enumerable.Range(0,6).Select(Default).ToArray()};
-        for(int i=0;i<3;i++)result.LinkSources(i);
+        var result=new StudioProfiles{Modes=Enumerable.Range(0,Ally.SlotCount).Select(Default).ToArray()};
+        for(int i=0;i<Ally.ModeCount;i++)result.LinkSources(Ally.SlotOf(i,0));
         result.LinkModes(0);
         return result;
     }
     static void Check(StudioProfiles v){
-        if(v==null||v.Version!=6||v.Modes==null||v.Modes.Length!=6||v.Linked==null||v.Linked.Length!=6)throw new InvalidDataException();
-        if(v.SharedMode < -1 || v.SharedMode>2)
+        if(v==null||v.Version!=7||v.Modes==null||v.Modes.Length!=Ally.SlotCount||v.Linked==null||v.Linked.Length!=Ally.SlotCount)throw new InvalidDataException();
+        if(v.SharedMode < -1 || v.SharedMode>=Ally.ModeCount)
             throw new InvalidDataException();
         foreach(var m in v.Modes){
             if(m==null||m.Rpm==null||m.Rpm.Length!=Kennfeld.Temps.Length||m.Watts==null||m.Watts.Length!=3||
               m.Offset < -6000||m.Offset>6000||m.Offset%50!=0||
               m.Watts.Any(x=>x<0)||m.Rpm.Any(x=>x < -4000||x>13600)||!m.Rpm.SequenceEqual(m.Rpm.OrderBy(x=>x)))throw new InvalidDataException();
         }
-        for(int i=0;i<3;i++)
-            if(v.Linked[i] && !v.Modes[i].SameFan(v.Modes[i+3]))
+        for(int i=0;i<Ally.ModeCount;i++)
+            if(v.Linked[Ally.SlotOf(i,0)] && !v.Modes[Ally.SlotOf(i,0)].SameFan(v.Modes[Ally.SlotOf(i,1)]))
                 throw new InvalidDataException("Gekoppelte Lüfterkurven weichen voneinander ab.");
     }
     static T Decode<T>(string t){return new JavaScriptSerializer().Deserialize<T>(t);}
@@ -110,6 +112,15 @@ internal sealed class StudioProfiles {
                     m.Offset=0;
                 }
                 saved.Version=6;
+            }
+            if(saved!=null && saved.Version==6){
+                if(saved.Modes==null||saved.Modes.Length!=6||saved.Linked==null||saved.Linked.Length!=6||
+                   saved.SharedMode>2)throw new InvalidDataException();
+                var upgraded=Fresh();
+                Array.Copy(saved.Modes,upgraded.Modes,6);
+                Array.Copy(saved.Linked,upgraded.Linked,6);
+                upgraded.SharedMode=saved.SharedMode;
+                saved=upgraded;
             }
             Check(saved);return saved;
         }

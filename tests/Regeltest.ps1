@@ -63,6 +63,33 @@ public static class TestPower {
   dev.slot=3;power.Tick(3,new Budget(35,45,55),12,36000);
   power.Tick(3,new Budget(35,45,55),12,40000);
   Check(dev.current==stock&&power.Report.StartsWith("range"));
+  var x20=new Fake{slot=5,current=new Budget(25,30,36)};
+  var turbo=new PowerLease(x20,s=>pending=s,"RC74XA");
+  Budget maxBattery=new(35,35,35);
+  turbo.Tick(5,maxBattery,1,0);
+  Check(x20.current==maxBattery&&turbo.Report=="active 25/30/36 35/35/35");
+  turbo.Tick(5,maxBattery,1,11000);
+  Check(x20.writes==1);
+  turbo.Tick(5,new Budget(35,36,36),2,12000);
+  Check(x20.current==new Budget(25,30,36)&&turbo.Report.StartsWith("range"));
+  turbo.Tick(5,maxBattery,3,13000);
+  Check(x20.current==maxBattery);
+  x20.slot=-1;
+  int beforeManual=x20.writes;
+  turbo.Release();
+  Check(x20.writes==beforeManual&&pending=="clear");
+  foreach(int slot in new[]{6,7}){
+   x20.slot=slot;x20.current=new Budget(17,19,25);
+   turbo.Tick(slot,desired,4,15000L*slot);
+   Check(x20.writes==beforeManual&&turbo.Report.StartsWith("pending"));
+   turbo.Tick(slot,desired,4,15000L*slot+3000);
+   Check(x20.current==desired);
+   turbo.Release();
+   Check(x20.current==new Budget(17,19,25));beforeManual=x20.writes;
+  }
+  Check(!PowerLease.Restore(x20,8,stock));
+  Check(Ally.ResolveSlot(4,0,0,1)==-1 && Ally.ResolveSlot(4,1,0,0)==-1);
+  Check(Ally.Ceiling("RC73XA",5,0,25)==25 && Ally.Ceiling("RC74XA",5,0,25)==35);
   for(int i=4;i<=35;i++){
    var mapped=new Budget(i,0,0).Resolve(stock);
    Check(mapped.Valid&&mapped.Slow==Math.Max(i,16)&&mapped.Fast==Math.Max(i,20));

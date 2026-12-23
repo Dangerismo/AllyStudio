@@ -66,7 +66,32 @@ internal sealed partial class Studio4:Window {
     int page=1,mode,source,activeSlot=-1,hot;
     bool starting,exiting;
     string note="",error="",seenStatus="";
-    int Slot{get{return source*3+(page==1?data.CurveMode(mode):mode);}}
+    int Slot{get{return Ally.SlotOf(page==1 && data.SharedMode>=0?data.SharedMode:mode,source);}}
+    int followedSlot=-1,resumeFlags,resumeSlot=-1;
+    bool manualMode,changingMode;
+    bool Paused{get{return manualMode||changingMode||resumeFlags!=0;}}
+    void SelectActive(){
+        if(!Ally.ValidSlot(activeSlot))return;
+        mode=Ally.ModeOf(activeSlot);source=Ally.SourceOf(activeSlot);
+        followedSlot=activeSlot;note="";
+    }
+    void FollowMode(){
+        if(activeSlot<0){followedSlot=-1;return;}
+        if(activeSlot==followedSlot)return;
+        EndHold();repeatKey=0;previousKeys=-1;
+        SelectActive();
+    }
+    void PauseForMode(int flags){
+        resumeFlags=flags;resumeSlot=-1;
+        if(flags!=0)timer.Start();
+    }
+    bool StableForResume(){
+        if(resumeFlags==0||!ready||activeSlot<0||sensors==null||Math.Min(sensors[1],sensors[2])<1300){
+            resumeSlot=-1;return false;
+        }
+        if(resumeSlot==activeSlot)return true;
+        resumeSlot=activeSlot;return false;
+    }
     StudioProfiles.Profile item{get{return data.Modes[Slot];}}
     StudioProfiles.Profile original{get{return saved.Modes[Slot];}}
     FanSession session;
@@ -90,6 +115,11 @@ internal sealed partial class Studio4:Window {
             bool selected=enabled && k==index;
             var button=Key(c,names[i],x+4+i*width,y+4,width-1,h-8,delegate{if(enabled)change(k);},
                 selected?"#40474F":"#212429",16,selected||!enabled?White:Soft);
+            if(names.Length==Ally.ModeCount){
+                var label=new FormattedText(T(names[i]),De,FlowDirection.LeftToRight,
+                    new Typeface(new FontFamily("Segoe UI"),FontStyles.Normal,FontWeights.SemiBold,FontStretches.Normal),16,B(White),1);
+                button.FontSize=Math.Min(16,16*(width-11)/Math.Max(1,label.Width));
+            }
             button.IsEnabled=enabled;
             if(!enabled)button.Cursor=Cursors.Arrow;
         }
@@ -107,7 +137,6 @@ internal sealed partial class Studio4:Window {
     }
     int NominalWatts{get{return Ally.Nominal(offline?"RC74XA":Ally.Device,Slot);}}
     bool StandardAlly{get{return !offline&&Ally.BaseModel;}}
-    int MaxSpl{get{return offline||Ally.XboxX(Ally.Device)?35:Ally.SustainedMax(Ally.Device,Slot);}}
     Studio4(bool test,string file=null){
         offline=test;profilePath=file??StudioProfiles.FileName;
         Title="AllyStudio";Width=1200;Height=690;MinWidth=860;MinHeight=508;
@@ -129,11 +158,7 @@ internal sealed partial class Studio4:Window {
             try{verified=VerifyDevice();}catch{}
             try{amd=new X20AMD();amd.Start();}catch{EndAMD();}
             ReadSensors();
-            try{
-                var active=X20Live.State.Read();
-                source=active.Power==F.PowerLineStatus.Offline?1:0;
-                if(active.Mode>=1 && active.Mode<=3)mode=active.Mode-1;
-            }catch{}
+            FollowMode();
         }
         Draw();
         timer.Tick+=delegate{Tick();};
@@ -151,16 +176,20 @@ internal sealed partial class Studio4:Window {
     }
     void EndAMD(){try{if(amd!=null)amd.Dispose();}catch{}amd=null;}
     void ReadSensors(){
-        chip="—";ready=false;hot=-1;activeSlot=-1;
+        chip="—";ready=false;hot=-1;activeSlot=-1;manualMode=changingMode=false;
         try{
             if(amd!=null){amd.Sample();var temps=new[]{32,28,29}.Select(i=>int.Parse(amd.Value(i))).ToArray();if(temps.Min()>0 || (!Ally.Reference && temps[0]>0))hot=temps.Max();int w;if(int.TryParse(amd.Value(23),out w)&&w>=0&&w<=150)chip=w+" W";}
         }catch{EndAMD();}
         try{
             var b=X20Live.State.Read();
             sensors=X20Read.LiveSensors();
-            if(!b.Same(X20Live.State.Read()))throw new IOException();
-            if(!hiddenTray)currentName=T(b.Name)+"  ·  "+T(b.Source);
-            if(b.Mode>=1 && b.Mode<=3 && b.Policy==(b.Mode==1?2:b.Mode-2) && b.Lock==0 && b.Power!=F.PowerLineStatus.Unknown)activeSlot=b.Mode-1+(b.Power==F.PowerLineStatus.Online?0:3);
+            var after=X20Live.State.Read();
+            bool stable=b.Same(after);
+            if(!hiddenTray)currentName=T(after.Name)+"  ·  "+T(after.Source);
+            int supply=after.Power==F.PowerLineStatus.Online?0:after.Power==F.PowerLineStatus.Offline?1:-1;
+            manualMode=after.Mode==4;
+            if(stable)activeSlot=Ally.ResolveSlot(after.Mode,after.Policy,after.Lock,supply);
+            changingMode=!manualMode && after.Mode>=0 && after.Mode<=3 && activeSlot<0;
             ready=!broken && verified && chip!="—" && hot>0 && hot<85 && sensors[0]<83 && activeSlot>=0;
         }catch{currentName="Sensoren offline";sensors=null;}
         external=false;
@@ -181,11 +210,14 @@ internal sealed partial class Studio4:Window {
     }
     string ControlText{
         get{
+            if(manualMode)return "ASUS-Automatik";
+            if(changingMode||resumeFlags!=0)return "Profilwechsel …";
             if(starting||Status=="start")return "Verbindung läuft …";
             if(Status=="on"){
-                if(PowerState=="active")return FansActive?"Kurve + Watt aktiv":"Wattlimit aktiv";
+                if(PowerConfirmed)return FansActive?"Kurve + Watt aktiv":"Wattlimit aktiv";
                 if(PowerFailed)return FansActive?"Kurve · Watt prüfen":"Wattlimit prüfen";
                 if(FansActive)return "Kurve aktiv";
+                if(FansRequested)return "Wird geprüft …";
                 return PowerState=="pending"?"AMD wird geprüft …":"ASUS-Automatik";
             }
             if(Status=="other")return "Andere Sitzung";
@@ -195,23 +227,37 @@ internal sealed partial class Studio4:Window {
     }
     void Tick(){
         if(starting||exiting)return;
-        if(hiddenTray&&session==null){PauseIdle();return;}
+        if(hiddenTray&&session==null&&resumeFlags==0){PauseIdle();return;}
+        if(hiddenTray&&session==null&&manualMode){
+            try{if(X20Live.State.Read().Mode==4)return;}catch{return;}
+        }
+        if(amd==null&&!offline)try{amd=new X20AMD();amd.Start();}catch{EndAMD();}
         ReadSensors();
+        FollowMode();
         if(session!=null){
             if(!ready||!session.Running||session.State=="error"||session.State=="auto"){
-                bool lost=!ready;
+                bool transition=(manualMode||changingMode)&&!broken&&verified&&chip!="—"&&hot>0&&hot<85&&
+                    sensors!=null&&sensors[0]<83&&session.Running&&session.State!="error"&&session.State!="auto";
+                int flags=ConfirmedFlags(FansRequested,PowerRequested);
                 Stop();
-                if(lost)error="Profil, Temperatur oder Sensor geändert. ASUS angefordert.";
-                else if(error=="")error="Verbindung zum Motor beendet. Erneut anwenden.";
+                if(transition&&error==""){
+                    PauseForMode(flags);note="";
+                }else if(error=="")error=!ready?"Profil, Temperatur oder Sensor geändert. ASUS angefordert.":"Verbindung zum Motor beendet. Erneut anwenden.";
             }else{
                 ConfirmControls();
                 session.Pulse(data,saved,activeSlot,sensors,hot,!hiddenTray);
             }
+        }else if(resumeFlags!=0){
+            if(StableForResume()){
+                int flags=resumeFlags;resumeFlags=0;stableSlot=activeSlot;
+                SelectActive();StartControl((flags&FanFlag)!=0,flags);return;
+            }
+            if(hiddenTray&&manualMode)EndAMD();
         }
         if(hiddenTray){PauseIdle();return;}
         if(seenStatus!=Signature() && !holding)Draw();else UpdateReadings();
     }
-    string Signature(){return Status+"/"+ready+"/"+error+"/"+activeSlot+"/"+starting+"/"+FansActive+"/"+PowerState+"/"+OriginalWatts+"/"+ConfirmedWatts;}
+    string Signature(){return FansRequested+"/"+manualMode+"/"+changingMode+"/"+resumeFlags+"/"+Status+"/"+ready+"/"+error+"/"+activeSlot+"/"+starting+"/"+FansActive+"/"+PowerRequested+"/"+PowerState+"/"+OriginalWatts+"/"+ConfirmedWatts;}
     void Stop(){
         if(session==null)return;
         var old=session;session=null;
@@ -221,13 +267,13 @@ internal sealed partial class Studio4:Window {
     }
     bool EditingActive{get{return data.SameCurve(Slot,activeSlot);}}
     bool FansRequested{get{return session!=null && session.Fans;}}
-    bool FansActive{get{var r=session==null?null:session.Report;return Status=="on" && r!=null && r[2]=="1";}}
+    bool FansActive{get{var r=session==null?null:session.Report;return Status=="on" && r!=null && r[1]==activeSlot.ToString() && r[2]=="1";}}
     bool PowerRequested{get{return session!=null && session.Watts;}}
     void ToggleControl(){
-        if(offline||starting||exiting)return;
+        if(offline||starting||exiting||Paused)return;
         loginTimer.Stop();
         bool fans=page==1;
-        bool off=fans?FansRequested:PowerRequested && PowerState=="active";
+        bool off=fans?FansRequested:PowerRequested;
         EndHold();error=note="";
         if(off){
             if(fans)session.Fans=false;
@@ -237,16 +283,19 @@ internal sealed partial class Studio4:Window {
             else Tick();
             Draw();return;
         }
-        if(!(fans?EditingActive:EditingPower)){
-            note="Bitte zuerst das laufende Profil auswählen.";Draw();return;
+        // Never activate a draft for a different ASUS mode, even if it
+        // changes between rendering the editor and tapping the switch.
+        int before=activeSlot;
+        ReadSensors();
+        if(activeSlot<0||activeSlot!=before){
+            FollowMode();SelectActive();Tick();Draw();return;
         }
         if(!verified)try{verified=VerifyDevice();}catch{}
         if(!verified){error=T("Gerät oder BIOS nicht unterstützt.");Draw();return;}
         if(ShowNotice(fans?FanFlag:WattFlag,ToggleControl))return;
-        if(!fans){
-            if(!item.Watts.Any(x=>x.HasValue)){item.Watts[0]=NominalWatts;SyncWatts();}
-            if(!SavePage(true))return;
-        }
+        // An untouched profile follows the actual ASUS limits. Never freeze
+        // a guessed SPL or commit a draft from a different mode on activation.
+        if(!fans && EditingPower && NeedsPowerSave() && !SavePage(true))return;
         if(session==null)StartControl(fans);
         else{
             if(fans)session.Fans=true;
@@ -254,14 +303,28 @@ internal sealed partial class Studio4:Window {
             Tick();Draw();
         }
     }
+    bool NeedsPowerSave(){
+        return Linked!=saved.Linked[LinkIndex] || !item.Watts.SequenceEqual(original.Watts) ||
+               (!original.ApplyWatts && item.Watts.Any(v=>v.HasValue));
+    }
     void ControlToggle(){
         bool fans=page==1;
-        bool on=fans?FansActive:PowerState=="active";
-        bool wait=starting || (fans?on!=FansRequested:PowerRequested && PowerState=="pending");
-        string title=wait?"Wird geprüft …":on?"Studio-Steuerung aktiv":"Originalsteuerung aktiv";
-        var btn=LinkKey(title,on&&!wait,607,300,ToggleControl,14);
-        btn.IsEnabled=!wait&&!external;
-        btn.ToolTip=T(fans?"Nur die Lüftersteuerung umschalten":"Nur die Wattsteuerung umschalten");
+        if(Paused){
+            string reason=manualMode?"Manuell aktiv · ASUS übernimmt":"Profilwechsel …";
+            var status=Key(root,reason,607,14,300,50,delegate{},Card,15,Soft);
+            status.IsHitTestVisible=false;status.Focusable=false;status.IsTabStop=false;
+            return;
+        }
+        // The switches belong to the session. The sidebar reports what the
+        // device has confirmed for the current Command Center profile.
+        bool on=fans?FansRequested:PowerRequested;
+        bool wait=starting||Status=="start";
+        bool fault=!fans&&PowerFailed;
+        string title=wait?"Wird geprüft …":fault?"Wattlimit prüfen":on?"Studio-Steuerung aktiv":"Originalsteuerung aktiv";
+        var btn=LinkKey(title,on&&!wait&&!fault,607,300,ToggleControl,14);
+        if(fault)btn.Background=B("#775122");
+        btn.IsEnabled=!wait&&!external&&(activeSlot>=0||on);
+        btn.ToolTip=T(fans?"Lüftersteuerung für alle Modi umschalten":"Wattsteuerung für alle Modi umschalten");
     }
     void StartControl(bool fans,int atLogin=0){
         if(offline||starting||exiting||session!=null)return;
@@ -271,7 +334,7 @@ internal sealed partial class Studio4:Window {
         ReadSensors();
         if(!verified)try{verified=VerifyDevice();}catch{}
         if(!verified){error=T("Gerät oder BIOS nicht unterstützt.")+" "+Ally.Firmware;PauseIdle();Draw();return;}
-        if(!ready||(atLogin!=0?activeSlot!=stableSlot:!(fans?EditingActive:EditingPower))){
+        if(!ready||(atLogin!=0&&activeSlot!=stableSlot)){
             error=external?"Andere Sitzung aktiv.":"ASUS-Profil, Temperatur und Sensoren prüfen.";
             PauseIdle();Draw();return;
         }
@@ -302,7 +365,7 @@ internal sealed partial class Studio4:Window {
     bool SaveAll(){
         try{
             if(broken)throw new IOException("Die Profildatei ist nicht lesbar.");
-            for(int i=0;i<6;i++)if(!data.Modes[i].Watts.SequenceEqual(saved.Modes[i].Watts))
+            for(int i=0;i<Ally.SlotCount;i++)if(!data.Modes[i].Watts.SequenceEqual(saved.Modes[i].Watts))
                 data.Modes[i].ApplyWatts=false;
             data.Save(profilePath);saved=data.Copy();return true;
         }catch(Exception ex){if(!offline)MessageBox.Show(this,T(ex.Message),T("Speichern fehlgeschlagen"));return false;}
@@ -314,15 +377,17 @@ internal sealed partial class Studio4:Window {
             // Mode linking can change both power sources at once. Commit all
             // fan edits together, without committing pending watt edits.
             copy.SharedMode=data.SharedMode;
-            Array.Copy(data.Linked,copy.Linked,3);
-            for(int i=0;i<6;i++){
+            for(int m=0;m<Ally.ModeCount;m++){
+                int link=Ally.SlotOf(m,0);copy.Linked[link]=data.Linked[link];
+            }
+            for(int i=0;i<Ally.SlotCount;i++){
                 copy.Modes[i].TakeFan(data.Modes[i]);
             }
         }else if(page==2){
             string problem=CheckWatts();
             if(problem!=""){note=problem;Draw();return false;}
             copy.Linked[LinkIndex]=Linked;
-            foreach(int slot in Linked?new[]{mode,mode+3}:new[]{Slot}){
+            foreach(int slot in Linked?new[]{Slot,Ally.Other(Slot)}:new[]{Slot}){
                 copy.Modes[slot].Watts=(decimal?[])data.Modes[slot].Watts.Clone();
                 copy.Modes[slot].ApplyWatts=copy.Modes[slot].Watts.Any(x=>x.HasValue);
             }
@@ -332,15 +397,12 @@ internal sealed partial class Studio4:Window {
             note=page==1?"Lüfterkurven gespeichert.":
                 Linked?"Für Netz und Akku gespeichert.":"Profil gespeichert.";
             if(page==2){
-                for(int i=0;i<6;i++)data.Modes[i].ApplyWatts=saved.Modes[i].ApplyWatts;
+                for(int i=0;i<Ally.SlotCount;i++)data.Modes[i].ApplyWatts=saved.Modes[i].ApplyWatts;
                 note=EditingPower?(PowerRequested||toggle?"":"Gespeichert · zum Aktivieren oben einschalten."):"Für dieses Profil gespeichert.";
                 if(EditingPower && !offline && PowerRequested && !toggle){
                     session.Revision++;
-                    if(!saved.Modes[activeSlot].ApplyWatts){
-                        session.Watts=false;
-                        Remember(ConfirmedFlags(session.Fans,false));
-                        if(!session.Fans)Stop();
-                    }
+                    // A reset releases only this profile's override. The session
+                    // remains enabled for the next Command Center switch.
                     Tick();
                 }
             }
@@ -356,13 +418,13 @@ internal sealed partial class Studio4:Window {
         fan2.Text=sample!=null?MeasuredRpm(sample.Second):sensors==null?"—":Rpm(sensors[2]);
         fan1.ToolTip=fan2.ToolTip=T(sample!=null?"Drehzahl vom Lüftersensor in U/min":"ASUS-Messwert in Schritten von 100 U/min");
         clock.Text=sensors==null?T("Sensoren offline"):"Live    •    "+DateTime.Now.ToString("HH:mm:ss");
-        if(requested!=null)requested.Text=T(FansActive && sample!=null && sample.Manual?
+        if(requested!=null)requested.Text=T(manualMode?"Manuell":FansActive && sample!=null && sample.Manual?
             "Ziel   "+Rpm(sample.Goal1)+" / "+Rpm(sample.Goal2)+" U/min":
             FansActive && session.Targets!=null?"Ziel   "+Rpm(session.Targets[0])+" / "+Rpm(session.Targets[1])+" U/min":
-            Status=="on"?"Lüfter von ASUS gesteuert":starting||session!=null?"Warte auf Bestätigung …":external?"Belegt":"Lüfter von ASUS gesteuert");
+            Status=="on"&&!FansRequested?"Lüfter von ASUS gesteuert":starting||session!=null?"Warte auf Bestätigung …":external?"Belegt":"Lüfter von ASUS gesteuert");
     }
     void Go(int p){
-        if(p!=page && activeSlot>=0){mode=activeSlot%3;source=activeSlot/3;}
+        if(activeSlot>=0)SelectActive();
         page=p;note="";Draw();
     }
     void Draw(){
@@ -386,9 +448,9 @@ internal sealed partial class Studio4:Window {
         Box(root,26,243,10,10,PowerFailed?Gold:Status=="on"?Lime:starting||session!=null?Gold:Muted,5);
         Text(root,ControlText,47,234,193,17,White,true);
         requested=Text(root,"",25,259,219,15,Soft);
-        string p=PowerState=="active"?"AMD   "+ConfirmedWatts+" W":PowerFailed?"Watt-Editor prüfen":
+        string p=PowerConfirmed?"AMD   "+ConfirmedWatts+" W":PowerFailed?"Watt-Editor prüfen":
             PowerRequested && PowerState=="pending"?"AMD wird geprüft …":"Watt   ·   ASUS";
-        Text(root,p,25,291,211,16,PowerFailed?Gold:PowerState=="active"?Lime:Soft,true);
+        Text(root,p,25,291,211,16,PowerFailed?Gold:PowerConfirmed?Lime:Soft,true);
         Line(root,24,333,225,333,Stroke);
         Text(root,"DEIN ALLY    ·    LIVE",25,344,194,13,Soft,true);
         current=Text(root,"",25,364,216,19,White,true);

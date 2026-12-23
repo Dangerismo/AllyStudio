@@ -27,7 +27,10 @@ internal sealed partial class Studio4 {
             autoStart=ReadLogin();
             if(autoStart!=value)throw new IOException();
             if(autoStart){
-                remembered=-1;Remember(ConfirmedFlags(FansActive,PowerState=="active"));
+                remembered=-1;
+                if(resumeFlags!=0)Remember(resumeFlags);
+                else if(session==null)Remember(0);
+                else ConfirmControls();
             }else loginTimer.Stop();
             note=autoStart?"Windows-Start im Tray eingeschaltet.":"Windows-Start ausgeschaltet.";
         }catch(Exception e){note=T("Windows-Start prüfen.")+" "+T(e.GetBaseException().Message);}
@@ -85,7 +88,7 @@ internal sealed partial class Studio4 {
         if(tray!=null)tray.Visible=false;
     }
     void PauseIdle(){
-        if(!hiddenTray||session!=null)return;
+        if(!hiddenTray||session!=null||resumeFlags!=0)return;
         timer.Stop();EndAMD();
         if(error!=""&&tray!=null)tray.ShowBalloonTip(5000,"AllyStudio",T(error),F.ToolTipIcon.Warning);
     }

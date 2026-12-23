@@ -115,7 +115,7 @@ class PawnWorker {
       if(!task.Wait(3500))throw new TimeoutException("Kein Signal vom Editor.");
       if(task.Result==null||task.Result=="stop")break;
       int[] v=task.Result.Split(' ').Select(int.Parse).ToArray();
-      if(v.Length!=15||v[6]<0||v[6]>=6||v[7]<0||v[7]>1||v[11]<0)throw new IOException("App und Motor passen nicht zusammen.");
+      if(v.Length!=15||!Ally.ValidSlot(v[6])||v[7]<0||v[7]>1||v[11]<0)throw new IOException("App und Motor passen nicht zusammen.");
       var watts=new Budget(v[8],v[9],v[10]);
       if(Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeSeconds()-v[5])>3)throw new IOException("Sensordaten zu alt.");
       int t=io.GetCPUTemp();

@@ -18,7 +18,7 @@ The table shows [nominal plugged-in profiles](https://www.tomshardware.com/video
 ## First launch
 
 1. Download **AllyStudio-v1.0.0-win-x64.zip** under release assets. Extract the entire ZIP into a permanent writable folder on a local disk. The GitHub source archives are for developers.
-2. Keep Armoury Crate SE, ASUS System Control Interface and AMD drivers installed. Exit other third-party fan and power controllers. Select Silent, Performance or Turbo in Command Center.
+2. Keep Armoury Crate SE, ASUS System Control Interface and AMD drivers installed. Exit other third-party fan and power controllers. Select Silent, Performance, Turbo or Windows in Command Center.
 3. Launch **AllyStudio.exe** normally from a Windows 11 administrator account. For another language, select **Languages** at the bottom left. The editor supports English, German, French, Spanish, Italian, Brazilian Portuguese, Japanese and Simplified Chinese.
 4. Turn on the desired control. Fan control and power control each show a safety notice on first use. Your Windows account remembers each confirmation across restarts, profiles and BIOS updates. **Cancel** leaves that control off. The **Microsoft .NET** button opens the terms for the bundled runtime. First setup asks before downloading the pinned experimental G-Helper release from its author. If missing, the signed PawnIO driver is installed using its official installer. Confirm **AllyStudio.Setup.exe** at the Windows UAC prompt with the same account. See [offline setup and integrity checks](THIRD-PARTY.md).
 5. Verify the switch turns green. **Minimize** keeps the controller running in the notification area. **×** exits and requests ASUS control. Startup restores only controls you have confirmed, using saved settings when the active ASUS profile and sensors are ready.
@@ -28,6 +28,12 @@ The editor runs with ordinary permissions. A protected worker runs on demand thr
 ### Xbox mode
 
 Add **AllyStudio.exe** to [My apps in the Xbox library](https://news.xbox.com/en-us/2026/04/30/april-xbox-update-2026/). Leave launch arguments empty. Launching the editor again brings the existing window out of the tray. Use **Minimize** after making changes.
+
+## Switching modes
+
+The fan and power switches work independently across all four modes. Turn each one on once. The editor follows the mode and power source selected in Command Center. You can also edit another profile in Studio while you play. **Open active profile** takes you back to the current one without saving your other edits. The sidebar shows what the device has confirmed.
+
+Windows has its own settings and starts with the Performance fan curve as a reference. In Manual mode, ASUS controls both fans and power. Studio waits for a stable supported profile and valid sensor readings before resuming the controls that were running.
 
 ## Fan curves
 
@@ -41,7 +47,9 @@ With fan control enabled, edits take effect live. Save to keep them across launc
 
 Use **SPL** for sustained power, **SPPT** for [up to two minutes and **FPPT** for up to ten seconds](https://rog.asus.com/uk/articles/how-to-boost-gaming-performance-on-the-rog-ally/). Power changes in steps of 1 W. SPL ≤ SPPT ≤ FPPT. Choose the same value for all three to cap boosts too. Actual consumption varies with the workload.
 
-Turning power control on saves and applies the current profile. Subsequent edits require **Save & apply**. An active AMD readback appears on the left. If the selected mode and power source have no enabled watt profile, ASUS retains control of that profile.
+When power control is on, a profile without custom limits uses the values reported by the device. The switch stays on even when every profile uses ASUS defaults. You only need to save the settings you change. **Reset** followed by **Save & apply** restores the original values for that profile and any linked power source. Other modes keep their settings.
+
+On the X20, Studio can request up to 35 W of sustained power on battery. Once the device reports its original limits, the editor shows the maximum for each setting. A higher limit can increase heat and drain the battery faster. The AMD readback confirms the configured limits. Actual power draw depends on the workload and firmware.
 
 | Input | Action |
 | --- | --- |

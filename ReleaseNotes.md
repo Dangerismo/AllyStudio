@@ -2,7 +2,9 @@
 
 First of all, I want to thank the makers of [G-Helper](https://github.com/seerge/g-helper) and [PawnIO](https://pawnio.eu/). Without their work, I couldn't have built this tool.
 
-Tune both fans with a single curve and set sustained and boost limits for each ASUS mode. The presets approximate the original curves using readings from an Xbox Ally X20. Use a gamepad or touch in eight languages.
+Tune both fans with one curve and set sustained and boost limits for Silent, Performance, Turbo and Windows. Turn each control on once, then switch modes in Command Center as usual. In Manual mode, ASUS takes over until you switch back.
+
+The presets approximate the original ASUS fan curves using readings from an Xbox Ally X20. Use a gamepad or touch in eight languages.
 
 **Download AllyStudio-v1.0.0-win-x64.zip** under Assets and extract the entire folder. Start **AllyStudio.exe** normally. The two automatic GitHub source archives do not contain the runnable build.
 

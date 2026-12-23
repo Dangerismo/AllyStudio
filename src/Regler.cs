@@ -30,6 +30,7 @@ internal static class Kennfeld {
  }
  // Ratio of simultaneous readings. Keep last representative value outside measured bands.
  public static int Ratio(int m,int t){
+  m=Ally.ReferenceMode(m);
   if(m==0)return Interpolate(new[]{32,37,42,47},new[]{1138,1138,1152,1129},t);
   if(m==1)return Interpolate(new[]{32,37,42,47,52,57,62},new[]{1133,1138,1138,1133,1143,1152,1133},t);
   return Interpolate(new[]{52,57,62,67,72},new[]{1111,1026,1000,1026,1083},t);
@@ -39,7 +40,7 @@ internal static class Kennfeld {
  public static int[][] Points(StudioProfiles.Profile p,int m){
   // Estimate the original spread first, then move both lines by the same
   // number of rpm. Saturation only affects the displayed and commanded points.
-  var reference=StudioProfiles.Default(m).Rpm;
+  var reference=StudioProfiles.Default(Ally.SlotOf(m,0)).Rpm;
   int[] a=new int[Temps.Length],b=new int[Temps.Length];
   for(int i=0;i<Temps.Length;i++){
    int anchor=p.Rpm[i];

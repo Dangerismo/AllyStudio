@@ -48,8 +48,7 @@ internal sealed class RyzenDevice:IPowerDevice, IDisposable {
   if(!GetSystemPowerStatus(out var s)||s.Line>1)return -1;
   int mode=(int)Registry.GetValue(key+"External","SelectedMode",-1);
   int policy=(int)Registry.GetValue(key+"ROG ATKStatus","ThermalPolicyIndex",-1);
-  if(mode<1||mode>3||policy!=(mode==1?2:mode-2)||(int)Registry.GetValue(key+"External","IsLocked",-1)!=0)return -1;
-  return mode-1+(s.Line==1?0:3);
+  return Ally.ResolveSlot(mode,policy,(int)Registry.GetValue(key+"External","IsLocked",-1),s.Line==1?0:1);
  }
  public Budget Read(){
   Connect();
@@ -82,17 +81,14 @@ internal sealed class PowerLease {
   device=dev;backup=save;profile=profileId??Ally.Device;
  }
  static bool InRange(Budget value,Budget stock,string id,int source){
-  if(!value.Valid)return false;
-  if(id=="RC73YA"&&(value.Spl<6||value.Spl>20||value.Slow>Math.Max(20,stock.Slow)||value.Fast>Math.Max(20,stock.Fast)))return false;
-  if(!Ally.XboxX(id)&&id!="RC73YA"){
-   if(value.Spl>Ally.SustainedMax(id,source)||value.Slow>stock.Slow||value.Fast>stock.Fast)return false;
-   if(id!="RC71L"&&id!="RC72LA"&&value.Spl>stock.Spl)return false;
-  }
-  return source<3||(value.Spl<=Math.Max(25,stock.Spl)&&value.Slow<=stock.Slow&&value.Fast<=stock.Fast);
+  return value.Valid && (id!="RC73YA"||value.Spl>=6)
+     && value.Spl<=Ally.Ceiling(id,source,0,stock.Spl)
+     && value.Slow<=Ally.Ceiling(id,source,1,stock.Slow)
+     && value.Fast<=Ally.Ceiling(id,source,2,stock.Fast);
  }
  public string Report => state+" "+original+" "+current;
  public static bool Restore(IPowerDevice dev,int source,Budget before){
-  if(source<0||source>=6||!before.Valid)return false;
+  if(!Ally.ValidSlot(source)||!before.Valid)return false;
   for(int n=0;n<3;n++)try{
    // A new ASUS profile owns its own limits. Never transfer the old profile's limits.
    if(dev.Slot()!=source)return true;

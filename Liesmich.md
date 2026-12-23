@@ -1,6 +1,6 @@
 # AllyStudio
 
-**Lüfter und Leistung für dein ROG Xbox Ally.** Zwischen Leise, Leistung und Turbo wechselst du wie gewohnt im Command Center. In AllyStudio passt du die Modi per Steuerkreuz oder Touch an.
+**Lüfter und Leistung für dein ROG Xbox Ally.** Im Command Center wechselst du wie gewohnt zwischen Leise, Leistung, Turbo und Windows. Studio folgt deiner Auswahl. Im manuellen Modus übernimmt ASUS, bis du zurückwechselst.
 
 **[Version 1.0.0 für Windows 11 x64 herunterladen](https://github.com/Dangerismo/AllyStudio/releases/download/v1.0.0/AllyStudio-v1.0.0-win-x64.zip)** · [English](README.md) · [☕ buy me a coffee](https://ko-fi.com/dangerismo)
 

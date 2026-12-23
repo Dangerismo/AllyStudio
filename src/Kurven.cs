@@ -12,7 +12,7 @@ internal sealed partial class Studio4 {
         int reference=data.CurveMode(Slot);
         Choose(true);
         var points=Kennfeld.Points(item,reference);
-        var preset=StudioProfiles.Default(reference);
+        var preset=StudioProfiles.Default(Ally.SlotOf(reference,0));
         Box(root,280,161,497,382,Card);
         Box(root,791,161,381,382,Card);
         Text(root,"Lüfter 1",304,175,95,16,Lime,true);
@@ -48,7 +48,7 @@ internal sealed partial class Studio4 {
         }
         Line(root,303,409,753,409,Stroke);
         Text(root,"ASUS-Verhältnis",304,416,267,16,White,true);
-        Text(root,item.Ratio?T("Profil")+"  ·  "+T(X20Model.Names[reference]):"Gleiche Ziele für beide Lüfter",304,438,333,14,Soft);
+        Text(root,item.Ratio?T("Profil")+"  ·  "+T(Ally.ModeNames[Ally.ReferenceMode(reference)]):"Gleiche Ziele für beide Lüfter",304,438,333,14,Soft);
         var ratio=Key(root,item.Ratio?"Ein":"Aus",650,414,101,44,delegate{item.Ratio=!item.Ratio;CurveChanged();},item.Ratio?Green:Tile,17);
         Announce(ratio,"ASUS-Verhältnis");
         Line(root,303,466,753,466,Stroke);
@@ -68,7 +68,7 @@ internal sealed partial class Studio4 {
             StepButton(root,false,875,y,54,43,t+" °C senken",delegate{EditPoint(k,-50);}).IsEnabled=points[0][i]>Kennfeld.Minimum;
             StepButton(root,true,1095,y,58,43,t+" °C erhöhen",delegate{EditPoint(k,50);}).IsEnabled=points[0][i]<7600;
         }
-        Footer(dirty,dirty?"Noch nicht gespeichert":item.SameFan(preset)?(offline||Ally.Reference?"Geschätzte Originalkurve":"X20-Referenzkurve"):"Eigene Kurve",delegate{
+        Footer(dirty,dirty?"Noch nicht gespeichert":item.SameFan(preset)?reference==3?"Referenz · Leistung":(offline||Ally.Reference?"Geschätzte Originalkurve":"X20-Referenzkurve"):"Eigene Kurve",delegate{
             item.TakeFan(preset);data.SyncCurve(Slot);
         },"Kurven speichern");
     }

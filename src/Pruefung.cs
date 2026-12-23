@@ -28,9 +28,9 @@ internal sealed partial class Studio4 {
         btn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     }
     void CheckSelectors(bool modes,bool power){
-        foreach(string caption in X20Model.Names.Concat(new[]{"Netz","Akku"})){
+        foreach(string caption in Ally.ModeNames.Concat(new[]{"Netz","Akku"})){
             var btn=Buttons(root).Single(b=>(b.Content as string)==caption);
-            Expect(btn.IsEnabled==(X20Model.Names.Contains(caption)?modes:power),"Auswahl "+caption);
+            Expect(btn.IsEnabled==(Ally.ModeNames.Contains(caption)?modes:power),"Auswahl "+caption);
             if(!btn.IsEnabled){
                 int before=Slot;
                 btn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -126,28 +126,31 @@ internal sealed partial class Studio4 {
     void GuideScreens(int lang,bool render){
         if(!offline)throw new InvalidOperationException();
         language=lang;
-        data=StudioProfiles.Fresh();
-        data.LinkModes(0);
-        mode=source=activeSlot=0;
-        var profile=data.Modes[0];
-        profile.Offset=-700;
-        data.SyncCurve(0);
-        profile.Watts=new decimal?[]{9,12,16};
-        profile.ApplyWatts=true;
-        saved=data.Copy();
-        int t=46;
-        var target=Kennfeld.Targets(profile,0,t);
-        var report=("on 0 1 active 13/16/20 9/12/16 0 "+(target[0]+12)+" "+(target[1]-17)+" "+
-            target[0]+" "+target[1]+" "+System.Diagnostics.Stopwatch.GetTimestamp()).Split(' ');
-        session=new FanSession{Fans=true,Watts=true,State="on",Latest=new FanSession.Sample(report),Report=report};
-        sensors=new[]{t,target[0],target[1]};chip="9 W";currentName=T("Leise")+"  ·  "+T("Netz");
-        Go(1);
-        SelectPad(PadButtons().Single(b=>PadName(b)==T("Leiser")));
-        Screen("Guide-Fans-"+Codes[lang],render,2);
-        Go(2);
-        SelectPad(padSave);
-        Screen("Guide-Power-"+Codes[lang],render,2);
-        session=null;
+        for(int i=1;i<=2;i++){
+            data=StudioProfiles.Fresh();
+            data.LinkModes(0);
+            mode=activeSlot=i;source=0;
+            bool fan=i==1;
+            var profile=data.Modes[i];
+            profile.Offset=fan?-800:0;
+            data.SyncCurve(i);
+            profile.Watts=fan?new decimal?[]{15,18,22}:new decimal?[]{30,40,50};
+            profile.ApplyWatts=true;
+            saved=data.Copy();
+            int t=fan?61:68;
+            var target=Kennfeld.Targets(profile,i,t);
+            var report=("on "+i+" 1 active 0/0/0 "+string.Join("/",profile.WattCommand())+" 0 "+
+                (target[0]+12)+" "+(target[1]-17)+" "+target[0]+" "+target[1]+" "+
+                System.Diagnostics.Stopwatch.GetTimestamp()).Split(' ');
+            session=new FanSession{Fans=true,Watts=true,State="on",Latest=new FanSession.Sample(report),Report=report};
+            sensors=new[]{t,target[0],target[1]};chip=fan?"15 W":"29 W";
+            currentName=T(Ally.ModeNames[i])+"  ·  "+T("Netz");
+            Go(i);
+            if(fan)SelectPad(PadButtons().Single(b=>PadName(b)==T("Leiser")));
+            else SelectPad(PadButtons().Single(b=>PadName(b)==T("Dauerleistung erhöhen")));
+            Screen((fan?"Guide-Fans-":"Guide-Power-")+Codes[lang],render,2);
+            session=null;
+        }
     }
     void Screen(string id,bool write,int scale=1){
         root.Measure(new Size(DesignWidth,DesignHeight));root.Arrange(new Rect(0,0,DesignWidth,DesignHeight));root.UpdateLayout();
@@ -164,6 +167,138 @@ internal sealed partial class Studio4 {
         img.Render(root);
         var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(img));
         using(var f=File.Create("Studio-"+id+".png"))enc.Save(f);
+    }
+    static void TestGlobalFans(string path,bool render){
+        var test=new Studio4(true,path);
+        test.session=new FanSession{Fans=true,State="on"};
+        for(int pass=0;pass<2;pass++){
+            if(pass==1){
+                test.data.LinkModes(0);
+                for(int m=0;m<Ally.ModeCount;m++)test.data.LinkSources(Ally.SlotOf(m,0));
+            }
+            for(int i=0;i<Ally.SlotCount;i++){
+                test.activeSlot=i;test.FollowMode();test.Go(1);
+                Expect(test.EditingActive&&test.FansRequested&&!test.FansActive&&test.ConfirmedSelection()==-1,"Keine fremde Lüfterbestätigung");
+                Expect(test.PadButtons().Single(b=>PadName(b)=="Studio-Steuerung aktiv").Background.ToString()==B(Green).ToString(),"Lüfterschalter bleibt aktiv");
+                var report=("on "+i+" 1 stock 13/16/20 13/16/20 0 2950 3300 3000 3300 "+System.Diagnostics.Stopwatch.GetTimestamp()).Split(' ');
+                test.session.Report=report;test.session.Latest=new FanSession.Sample(report);
+                Expect(test.FansActive&&test.ConfirmedSelection()==FanFlag&&!test.PowerConfirmed,"Lüfter allein bestätigt");
+                int selected=pass==0?Ally.SlotOf(0,Ally.SourceOf(i)):i;
+                Expect(object.ReferenceEquals(test.data.Fan(i),test.item)&&test.Slot==selected,"Editor und Lüftersteuerung verwenden dieselbe Kurve");
+                if(pass==1){
+                    test.item.Offset=-50*(i+1);
+                    for(int t=20;t<=80;t++){
+                        var pair=Kennfeld.Targets(test.data.Fan(i),test.data.CurveMode(i),t);
+                        Expect(pair.SequenceEqual(Kennfeld.Targets(test.data.Modes[i],Ally.ModeOf(i),t)),"Getrennte Lüfterziele");
+                    }
+                }
+            }
+        }
+        test.Draw();test.Press("Leise");
+        Expect(!test.EditingActive&&test.FansActive&&test.PadButtons().Any(b=>PadName(b)=="Studio-Steuerung aktiv"),"Lüfterschalter beim Bearbeiten eines anderen Profils");
+        test.CheckRoutes("Andere Kurve");test.Screen("OtherCurve",render);
+        test.Press("Aktives Profil öffnen");Expect(test.Slot==7,"Zur aktiven Kurve");
+        test.Press("Zurücksetzen");test.Press("Kurven speichern");
+        Expect(test.FansActive&&test.saved.Fan(7).Offset==0&&test.saved.Fan(6).Offset==-350,"Nur gewählte Kurve zurücksetzen");
+        test.session.Watts=true;
+        Expect(test.ConfirmedSelection()==3,"Beide Schalter nach Kurvenreset");
+        test.session=null;
+        if(File.Exists(path))File.Delete(path);
+    }
+    static void TestGlobalPower(string path,bool render){
+        var test=new Studio4(true,path);
+        test.session=new FanSession{Watts=true,State="on"};
+        for(int i=0;i<Ally.SlotCount;i++){
+            test.activeSlot=i;test.FollowMode();test.Go(2);
+            Expect(test.PowerRequested&&!test.PowerConfirmed&&test.ConfirmedSelection()==-1,"Moduswechsel ohne veraltete Bestätigung");
+            Expect(!test.NeedsPowerSave()&&test.saved.Modes[i].WattCommand().All(x=>x==0),"Erststart ohne eigene Grenzwerte");
+            string values=i==5?"25/30/36":"13/16/20";
+            var report=("on "+i+" 0 stock "+values+" "+values+" 0 2950 3300 3000 3300 "+System.Diagnostics.Stopwatch.GetTimestamp()).Split(' ');
+            test.session.Report=report;
+            test.session.Latest=new FanSession.Sample(report);
+            test.Draw();
+            Expect(test.ConfirmedSelection()==WattFlag&&test.PowerConfirmed&&!test.PowerFailed,"ASUS-Werte bestätigen globalen Schalter");
+            Expect(test.PadButtons().Single(b=>PadName(b)=="Studio-Steuerung aktiv").Background.ToString()==B(Green).ToString(),"Grüner Schalter bei Standardwerten");
+            Expect(test.PowerValue(0)==(i==5?25:13)&&test.PowerValue(2)==(i==5?36:20),"Originalwerte aufgelöst");
+            if(i==5){
+                test.currentName="Turbo  ·  Akku";test.sensors=new[]{30,3000,3300};test.chip="5 W";
+                test.Draw();test.Screen("StockPower",render);
+                test.Press("Leise");
+                Expect(!test.EditingPower&&test.PadButtons().Any(b=>PadName(b)=="Studio-Steuerung aktiv"),"Schalter bleibt beim Bearbeiten eines anderen Profils sichtbar");
+                test.CheckRoutes("Anderes Wattprofil");
+                test.Press("Aktives Profil öffnen");
+                Expect(test.EditingPower&&!test.Dirty,"Aktives Profil ohne Schreibvorgang öffnen");
+            }
+        }
+        test.Step(0,-1);
+        Expect(test.NeedsPowerSave(),"Geändertes Profil");
+        test.Press("Speichern & anwenden");
+        Expect(test.saved.Modes[7].ApplyWatts&&!test.PowerConfirmed,"Kein Erfolg mit veralteter ASUS-Meldung");
+        test.Press("Zurücksetzen");test.Press("Speichern & anwenden");
+        Expect(!test.saved.Modes[7].ApplyWatts&&test.PowerRequested&&test.PowerConfirmed,"Zurücksetzen ändert den globalen Schalter nicht");
+        test.session.Report[3]="reject";test.Draw();
+        Expect(test.PowerFailed&&!test.PowerConfirmed&&test.ConfirmedSelection()==-1,"Abgelehnte Vorgaben nicht als aktiv melden");
+        test.session.Report[3]="stock";test.session.Fans=true;test.session.Report[2]="1";
+        Expect(test.ConfirmedSelection()==3,"Beide Schalter auch ohne eigenes Wattprofil merken");
+        test.session.Watts=false;
+        Expect(!test.PowerConfirmed&&test.ConfirmedSelection()==FanFlag,"Nur Lüfter aktiv");
+        test.session=null;
+        if(File.Exists(path))File.Delete(path);
+    }
+    static void TestModes(string path,bool render){
+        for(int i=0;i<Ally.SlotCount;i++){
+            int source=Ally.SourceOf(i),mode=Ally.ModeOf(i);
+            Expect(Ally.SlotOf(mode,source)==i && Ally.Other(Ally.Other(i))==i,"Profilzuordnung");
+            int raw=mode==3?0:mode+1;
+            int policy=raw==1?2:raw==3?1:0;
+            Expect(Ally.ResolveSlot(raw,policy,0,source)==i,"ASUS-Modus");
+            Expect(Ally.ResolveSlot(4,policy,0,source)==-1 && Ally.ResolveSlot(raw,policy,1,source)==-1,"Manuell und Sperre");
+            Expect(Ally.ResolveSlot(raw,(policy+1)%3,0,source)==-1,"Wechsel abwarten");
+        }
+        var migrated=StudioProfiles.Fresh();migrated.Version=6;
+        migrated.Modes=migrated.Modes.Take(6).ToArray();migrated.Linked=migrated.Linked.Take(6).ToArray();
+        migrated.Modes[5].Watts=new decimal?[]{35,35,35};migrated.Modes[5].ApplyWatts=true;
+        File.WriteAllText(path,StudioProfiles.Encode(migrated));
+        var test=new Studio4(true,path);
+        Expect(test.data.Version==7&&test.data.Modes.Length==8&&test.data.Linked.Length==8&&!test.broken,"Version 6 lesen");
+        Expect(test.data.Modes[5].ApplyWatts&&test.data.Modes[5].Watts[2]==35&&!test.data.Modes[7].ApplyWatts,"Alte und neue Wattwerte trennen");
+        test.data.LinkModes(0);
+        test.activeSlot=7;test.FollowMode();test.Go(1);
+        Expect(test.Slot==7 && test.Linked && test.EditingActive,"Windows Akku");
+        test.CheckRoutes("Windows");
+        Expect(Kennfeld.Points(test.item,3)[1].SequenceEqual(Kennfeld.Points(StudioProfiles.Default(1),1)[1]),"Windows-Referenz");
+        test.Press("Zurücksetzen");Expect(test.item.SameFan(StudioProfiles.Default(1)),"Windows-Reset");
+        test.Press("Leiser");test.Press("Kurven speichern");
+        Expect(test.saved.Modes[6].Offset==-50&&test.saved.Modes[7].Offset==-50&&test.saved.Modes[1].Offset==0,"Windows separat");
+        test.Screen("Windows",render);
+        test.Go(2);test.Step(0,-1);test.Press("Netz & Akku");test.Press("Werte speichern");
+        Expect(test.saved.Linked[7]&&test.saved.Modes[6].Watts[0]==16&&test.saved.Modes[7].Watts[0]==16,"Windows-Watt");
+        test.activeSlot=5;test.FollowMode();test.Draw();
+        Expect(test.Slot==5&&test.EditingPower,"Turbo folgt automatisch");
+        test.Press("Leise");test.FollowMode();
+        Expect(test.Slot==3,"Inaktives Profil editierbar");
+        test.Press("Aktives Profil öffnen");Expect(test.Slot==5,"Zum aktiven Profil");
+        test.sensors=new[]{32,3000,3300};test.ready=true;
+        test.activeSlot=-1;test.manualMode=true;test.resumeFlags=3;test.FollowMode();test.Draw();
+        Expect(!test.StableForResume(),"Manuell pausiert");
+        test.CheckRoutes("Manuell");test.Screen("Manuell",render);
+        test.manualMode=false;test.activeSlot=7;test.FollowMode();
+        Expect(!test.StableForResume()&&test.StableForResume()&&test.Slot==7,"Stabil zurück zu Windows");
+        test.resumeFlags=0;test.activeSlot=5;test.FollowMode();
+        var report=("on 5 0 active 25/30/36 35/35/35 0 2950 3300 3000 3300 "+System.Diagnostics.Stopwatch.GetTimestamp()).Split(' ');
+        test.session=new FanSession{Watts=true,State="on",Report=report,Latest=new FanSession.Sample(report)};
+        test.currentName="Turbo  ·  Akku";test.chip="5 W";test.Draw();
+        Expect(test.CheckWatts()==""&&test.WattLimit(0)==35&&test.WattLimit(1)==35&&test.WattLimit(2)==36,"X20 Akku 35/35/35");
+        test.Screen("Akku35",render);
+        for(int i=0;i<Codes.Length;i++){
+            language=i;test.Draw();test.Screen("Limits"+Codes[i],false);
+        }
+        language=0;
+        test.item.Watts[1]=36;test.Draw();
+        Expect(test.WattStatus().Contains("Längerer Boost")&&test.WattStatus().Contains("35 W")&&!test.padSave.IsEnabled,"Konkretes Limit");
+        test.item.Watts[1]=35;test.session=null;
+        test.Draw();Expect(test.padSave.IsEnabled,"Fehler behoben");
+        if(File.Exists(path))File.Delete(path);
     }
     static int CheckProgram(string op){
         if(op=="--einrichten"){
@@ -222,6 +357,9 @@ internal sealed partial class Studio4 {
             CheckPad(path,render);
             File.Delete(path);
             var w=new Studio4(true,path);
+            TestGlobalFans(path,render);
+            TestGlobalPower(path,render);
+            TestModes(path,render);
             w.Screen("Start",render);
             w.Press("Kurveneditor");
             w.Screen("Kurven",render);
@@ -243,7 +381,7 @@ internal sealed partial class Studio4 {
             w.Press("Zurücksetzen");
             Expect(w.item.SameFan(StudioProfiles.Default(0)),"Vorgabe");
             w.Press("ASUS-Verhältnis");w.Press("Kühler");w.Press("Kurven speichern");
-            Expect(!w.Dirty&&Enumerable.Range(0,6).All(i=>!w.saved.Fan(i).Ratio&&w.saved.Fan(i).Offset==50),"Alle sechs synchron");
+            Expect(!w.Dirty&&Enumerable.Range(0,Ally.SlotCount).All(i=>!w.saved.Fan(i).Ratio&&w.saved.Fan(i).Offset==50),"Alle acht synchron");
             w.Press("Netz & Akku");w.CheckSelectors(false,true);
             w.Press("Akku");w.Press("20 °C erhöhen");w.Press("Kurven speichern");
             Expect(w.saved.Fan(0).Rpm[0]==2900&&w.saved.Fan(5).Rpm[0]==2950,"Modi je Stromquelle");
@@ -256,7 +394,7 @@ internal sealed partial class Studio4 {
             w.Press("Alle Modi");w.CheckSelectors(false,false);w.Press("Kurven speichern");
             var joined=StudioProfiles.Read(path);
             Expect(joined.SharedMode==2,"Wechsel der Referenz");
-            for(int i=0;i<6;i++)for(int t=15;t<=85;t++){
+            for(int i=0;i<Ally.SlotCount;i++)for(int t=15;t<=85;t++){
                 var target=Kennfeld.Targets(joined.Fan(i),joined.CurveMode(i),t);
                 Expect(target.SequenceEqual(Kennfeld.Targets(joined.Modes[5],2,t)),"Zielwerte unabhängig vom Slot");
             }
@@ -274,6 +412,7 @@ internal sealed partial class Studio4 {
                 }
             }
             var legacy=StudioProfiles.Fresh();legacy.Version=5;
+            legacy.Modes=legacy.Modes.Take(6).ToArray();legacy.Linked=legacy.Linked.Take(6).ToArray();
             foreach(var p in legacy.Modes)p.Rpm=new[]{2000,2300,3500,4100,6000};
             File.WriteAllText(path,StudioProfiles.Encode(legacy));
             Expect(StudioProfiles.Read(path).Fan(0).Rpm.SequenceEqual(new[]{2000,2000,2200,2700,3500,4100,6000}),"Migration");
@@ -296,7 +435,6 @@ internal sealed partial class Studio4 {
             w.Press("Zurücksetzen");
             for(int flags=0;flags<=3;flags++){
                 Expect(ConfirmedFlags((flags&1)!=0,(flags&2)!=0)==flags,"Schalter merken");
-                Expect(LoginFlags(flags,true)==flags&&LoginFlags(flags,false)==(flags&1),"Nur freigegebene Wattprofile wiederherstellen");
             }
             w.Press("Netz & Akku");w.CheckSelectors(true,false);w.Step(0,-1);w.Press("Werte speichern");
             Expect(w.saved.Linked[5]&&!w.saved.Linked[2]&&w.saved.Modes[2].Watts.SequenceEqual(w.saved.Modes[5].Watts),"Watt separat");
